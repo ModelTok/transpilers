@@ -1,62 +1,73 @@
-# C++ → Mojo translator (model #1 in the 1:1 translator library)
+# C++ → Mojo translator: training data
 
-A **single-direction** fine-tune: C++ → Mojo only. Part of a library where each
-model owns exactly one source→target pair (no multitask squeezing). This is the
-first one because it's the hard case: the base Qwen2.5-Coder-3B scores **0%** on
-C++→Mojo (it doesn't know Mojo) — vs 90% on C++→Python, which barely needs a
-model of its own.
+Data for fine-tuning a model that translates C++ (and Python) functions into Mojo. Base code models do
+not know Mojo: the base Qwen2.5-Coder-3B scored **0/10** on C++→Mojo (every answer failed to compile)
+against 9/10 on C++→Python (`run_heldout_eval.py`, held-out set). The metric that counts is held-out
+C++→Mojo pass@1 (`heldout_eval.jsonl`).
 
-## Why C++→Mojo gets its own model
-Measured baseline (function-level, held-out, `run_heldout_eval.py`):
+## Which files to train on
 
-| Direction | base Qwen2.5-Coder-3B pass@1 |
-|---|---|
-| **C++→Mojo** | **0.0%** (0/10) — all compile-fail |
-| C++→Python | 90.0% (9/10) |
+The pairs were written and checked against **Mojo 1.0.0b1**. Mojo 1.2.0 rejects part of them, so train
+on the `*_mojo12` files, which keep only the rows whose Mojo compiles with Mojo 1.2.0:
 
-So all the fine-tuning leverage is here. North-star metric = **C++→Mojo held-out
-pass@1** (`heldout_eval.jsonl`), nothing else.
+| File | Rows | What it is |
+|---|---|---|
+| `train_translation_v2_mojo12.jsonl` | 1,015 of 1,065 | Translation pairs from `train_translation_v2.jsonl` whose output compiles with Mojo 1.2.0. **Use this.** |
+| `mojo_acquisition_mojo12.json` | 289 of 1,163 | Mojo examples from `mojo_acquisition.json` that compile with Mojo 1.2.0. **Use this.** |
+| `train_translation_v2.jsonl` | 1,065 | All translation pairs: 542 from C++, 523 from Python (`train_translation.jsonl` plus 60 Python pairs). Alpaca schema `{instruction, input, system, output}`, the output one fenced `mojo` block. |
+| `train_translation.jsonl` | 1,005 | The first version; every row is also in v2. Variants: `train_translation_nothink.jsonl` (54), `train_translation.think.jsonl` (541, with reasoning). |
+| `train_translation_ep_v3.jsonl` | 43 | EnergyPlus routines (also `_nocomment`); all compile with 1.2.0. |
+| `mojo_acquisition.json` | 1,163 | Mojo-target material: kernel corpus, Manual/Reference passages, syntax corrections. 605 rows are prose with no code block. |
+| `heldout_eval.jsonl` | 14 | Held-out C++→Mojo pairs with test cases. **Never train on it.** |
+| `dataset_info.json` | | LLaMA-Factory registry: `cpp_mojo_translation_v2_mojo12` and `mojo_acquisition_mojo12` are the verified sets. |
+| `system.txt` | | The transpiler system prompt used in training and evaluation. |
 
-## Files
-| File | Role |
-|---|---|
-| `train_translation.jsonl` | 1005 **behaviorally-verified** C++/Python→Mojo pairs, Alpaca schema (`{instruction,input,system,output}`), code-only ("no-think") output. The task. (Variants: `train_translation_nothink.jsonl`, `train_translation.think.jsonl`.) |
-| `mojo_acquisition.json` | 1163 Mojo-target examples (kernel corpus + Manual/Reference docs + syntax-correction skill). Teaches the model Mojo — the *target* language, not a second translation language. |
-| `dataset_info.json` | LLaMA Factory dataset registry (column maps for the files above). |
-| `heldout_eval.jsonl` | 14 held-out C++→Mojo pairs in verl format with regenerated `ground_truth={inputs,outputs}` test cases. **Excluded from training** — the clean metric. |
-| `system.txt` | The transpiler system prompt (CodePivot's + a Mojo runtime entry encoding the Python-interop JSON idiom). Used in both training and eval. |
-| `sft.yaml` | LLaMA-Factory config. |
+When the rows were built, each translation pair was checked by compiling both sides and comparing them on
+about 125 sampled inputs (agreement within 1e-9). That check ran under Mojo 1.0.0b1 and has not been
+repeated under 1.2.0: the `*_mojo12` files are checked for compiling only, not for behaviour.
 
-All 41 training pairs are verified by the generate-and-verify pipeline (compile
-both sides, run on ~125 sampled inputs, agree to ≤1e-9, full branch coverage);
-4 of them required the new **dependency-bundling** transpiler feature, and the
-set grew 40→55 total after the **`fmod` codegen fix** and bool-return fix.
+## The Mojo 1.2.0 check (2026-12-01)
+
+```bash
+# in Linux or WSL, with a Mojo 1.2.0 pixi environment
+export MOJO_CMD="pixi run --manifest-path <repo with Mojo 1.2>/pixi.toml mojo"
+python3 scripts/sft/verify_mojo_compile.py data/sft/cpp_mojo/train_translation_v2.jsonl v2_results.jsonl \
+    --keep data/sft/cpp_mojo/train_translation_v2_mojo12.jsonl
+python3 scripts/sft/verify_mojo_compile.py data/sft/cpp_mojo/mojo_acquisition.json acq_results.jsonl \
+    --keep data/sft/cpp_mojo/mojo_acquisition_mojo12.json
+```
+
+Each output is built with `mojo build` (an empty `main` is added when there is none); a documentation
+fragment with statements at file scope is tried again with those statements moved into `main()`.
+
+- **Fixed in place:** 137 rows across four translation files used `from math import`; Mojo 1.2.0 needs
+  `from std.math import`. They were rewritten. In the outputs only; Python inputs keep their imports.
+- **Still failing in the translation set (25 distinct outputs):** conversions 1.2 no longer allows
+  implicitly (11), renamed or removed names (5), struct fields whose type lacks a required trait (5),
+  `len(String)` (2; use `s.byte_length()`), and move-only values never destroyed (2).
+- **The acquisition set** fails mostly because it is prose or partial code (unterminated strings,
+  undefined names, Markdown backticks), and part of it is pre-1.0 syntax that 1.2 removed (`fn`, `let`,
+  `alias`, `owned`/`inout`). Training on it as it is would teach removed syntax.
+
+`docs/cpp_to_mojo_1_2_cheatsheet.html` lists the 1.2 spellings, each compiled with Mojo 1.2.0.
 
 ## Train
-Training runs through **LLaMA Factory** (GUI or CLI). The datasets are registered in
-`dataset_info.json` (this folder); `register_datasets.sh` merges them into LLaMA
-Factory so the GUI sees them.
-```bash
-# one-time: make the datasets visible to LLaMA Factory / the LLaMA Board GUI
-bash scripts/sft/register_datasets.sh
-# then train (CLI):
-llamafactory-cli train data/sft/cpp_mojo/sft.yaml
-# ...or use the GUI at http://localhost:7860 — see ../../RUN.md for the walkthrough.
-```
-**Two-phase (recommended if the single pass under-fits translation):** the
-acquisition set (1357) dwarfs translation (41), so the task signal can get
-diluted. Run acquisition first, then translation:
-1. `dataset: mojo_acquisition`, 1–2 epochs → checkpoint A (model now "knows" Mojo).
-2. resume from A with `dataset: cpp_mojo_translation`, 3–5 epochs, lower LR → final.
 
-## Evaluate (the only number that matters)
+Gemma 4 12B, QLoRA in 4 bits (fits a 16 GB NVIDIA GPU at a 1,024-token cutoff):
+
+```bash
+MODEL=google/gemma-4-12b-it python scripts/sft/train_gemma4_12b.py
+# TRANSLATION= and ACQUISITION= pick other files; RUN_NAME= names the output folder under saves/
+```
+
+or with LLaMA-Factory from the repository root: `llamafactory-cli train data/sft/cpp_mojo/gemma4_12b_qlora.yaml`
+(register the datasets first with `bash scripts/sft/register_datasets.sh`). `sft.yaml` is the older
+Qwen config. If translation is under-fitted, train in two phases: acquisition first (1–2 epochs),
+then translation from that checkpoint (3–5 epochs, lower learning rate).
+
+## Evaluate
+
 ```bash
 # serve the checkpoint, point ENDPOINT at it, then:
 uv run python scripts/sft/run_heldout_eval.py --tag ft
-# compare ft vs the pre-registered base (heldout_baseline.json): C++→Mojo 0/10.
 ```
-
-## Scope discipline
-- **In scope:** C++ (source) and Mojo (target) only.
-- **Out of scope (separate models):** C++→Python, Python→Mojo, etc. Their seed
-  data lives elsewhere; do not mix them in here.

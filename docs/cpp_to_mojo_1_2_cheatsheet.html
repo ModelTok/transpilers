@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ to Mojo 1.2</title>
+<meta name="description" content="Side-by-side C++ to Mojo 1.2.0 cheat sheet; every Mojo snippet compiled with Mojo 1.2.0.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5f5e59;--line:#dedbd2;--card:#ffffff;--code-bg:#f4f2ec;
+--k:#8a3ffc;--s:#0f7b3f;--c:#7a7a72;--n:#b35900;--t:#0b63b5;--accent:#c2410c;--trap-bg:#fff5ec;--trap-line:#f0b37e;
+--out-bg:#eef6f0;--out-line:#9fd1ae;--err:#b42318;--warn:#a15c00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecebe6;--muted:#a3a29b;--line:#34332f;
+--card:#1c1c1a;--code-bg:#232320;--k:#c4a5ff;--s:#7fd49b;--c:#8f8e86;--n:#f2a65a;--t:#7ab8f5;--accent:#f28c4b;
+--trap-bg:#2a1f17;--trap-line:#8a4f24;--out-bg:#17261c;--out-line:#2f6b42;--err:#ff8a80;--warn:#f2b45a}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ecebe6;--muted:#a3a29b;--line:#34332f;--card:#1c1c1a;--code-bg:#232320;
+--k:#c4a5ff;--s:#7fd49b;--c:#8f8e86;--n:#f2a65a;--t:#7ab8f5;--accent:#f28c4b;--trap-bg:#2a1f17;--trap-line:#8a4f24;
+--out-bg:#17261c;--out-line:#2f6b42;--err:#ff8a80;--warn:#f2b45a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1680px;margin:0 auto;padding:20px 16px 40px}
+header h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 10px;color:var(--muted);max-width:90ch}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 18px;font-size:13px}
+nav a{color:var(--accent);text-decoration:none}
+nav a:hover{text-decoration:underline}
+main{columns:2 760px;column-gap:24px}
+section{break-inside:avoid-column;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 12px 10px;margin:0 0 20px;display:inline-block;width:100%}
+section.wide{column-span:all;display:block}
+h2{font-size:16px;margin:0 0 6px;color:var(--accent)}
+h3{font-size:12px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.intro{margin:0 0 8px;color:var(--muted);font-size:13px}
+.rows .hdr{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 2px 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line);break-inside:avoid}
+.row>*{min-width:0}
+pre{margin:0}
+.code{background:var(--code-bg);border-radius:5px;padding:6px 8px;font:12px/1.4 ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;overflow-x:auto;white-space:pre}
+.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--c);font-style:italic}.n{color:var(--n)}.t{color:var(--t)}
+.out{display:flex;gap:6px;align-items:flex-start;margin-top:4px;background:var(--out-bg);border-left:3px solid var(--out-line);border-radius:3px;padding:3px 6px}
+.out pre{font:11.5px/1.35 ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:1px;flex:none}
+.note{margin:4px 0 0;font-size:12px;color:var(--muted)}
+code{font:12px ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;background:var(--code-bg);padding:0 3px;border-radius:3px}
+q{quotes:"\201C" "\201D";font-family:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;font-size:11.5px}
+.traps{background:var(--trap-bg);border-left:3px solid var(--trap-line);border-radius:4px;padding:8px 10px 6px;margin-top:8px}
+.traps ul{margin:0;padding-left:18px}
+.traps li{margin:0 0 4px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+td{overflow-wrap:anywhere}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+td{vertical-align:top;padding:5px 6px;border-bottom:1px solid var(--line)}
+td:first-child{width:34%}
+td .code{padding:3px 6px}
+.badge{font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:1px 5px;border-radius:3px;border:1px solid currentColor}
+.badge.err{color:var(--err)}.badge.warn{color:var(--warn)}
+footer{margin-top:10px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:700px){
+ .row,.rows .hdr{grid-template-columns:1fr}
+ .rows .hdr span:last-child{display:none}
+ .row .cpp{opacity:.95}
+ .row .cpp::before{content:"C++";display:block;font:10px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+ .row .m .code::before{content:"Mojo 1.2";display:block;font:10px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+ table,thead,tbody,tr,td{display:block;width:100%}
+ thead{display:none}
+ td:first-child{width:100%}
+ tr{border-bottom:1px solid var(--line);padding:4px 0}
+ td{border:0;padding:3px 0}
+}
+@media print{
+ :root,:root[data-theme="dark"]{--bg:#fff;--fg:#000;--muted:#444;--line:#ccc;--card:#fff;--code-bg:#f3f3f3;--k:#5b21b6;--s:#166534;
+  --c:#555;--n:#9a3412;--t:#1e40af;--accent:#9a3412;--trap-bg:#fff7ef;--trap-line:#e0a060;--out-bg:#f0f7f2;--out-line:#8cc09c;--err:#b42318;--warn:#8a4b00}
+ @page{size:A4 landscape;margin:9mm}
+ body{font-size:9pt;background:#fff}
+ .wrap{max-width:none;padding:0}
+ nav{display:none}
+ main{columns:2;column-gap:6mm}
+ section{border-color:#bbb;padding:6px;margin-bottom:8px}
+ .code{font-size:7.6pt;white-space:pre-wrap;word-break:break-word;overflow:visible}
+ .out pre,code,q{font-size:7.4pt}
+ .traps li,.note,.intro,table{font-size:8pt}
+ .row,tr,.traps li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>C++ &rarr; Mojo 1.2 cheat sheet</h1>
+<p>For porting C++ to Mojo 1.2.0, where the result must match the C++ bit for bit. Left: C++. Right: the Mojo 1.2 form, cut from a program that was built with <code>mojo build</code> and run. A <em>prints</em> box shows that program's real output. Traps are places where Mojo compiles but behaves differently from C++, or rejects C++ habits.</p>
+<nav><a href="#types">Types and literals</a><a href="#vars">Variables and constants</a><a href="#funcs">Functions and argument conventions</a><a href="#control">Control flow</a><a href="#loops">Loops</a><a href="#structs">Structs, traits and lifecycle</a><a href="#memory">Memory and pointers</a><a href="#containers">Containers and strings</a><a href="#maths">Maths and libm</a><a href="#fp">Floating-point exactness</a><a href="#errors">Error handling</a><a href="#generics">Generics, templates and comptime</a><a href="#ffi">C interop</a><a href="#objexx">ObjexxFCL / EnergyPlus</a><a href="#stale">Rejected spellings</a><a href="#gotchas">Gotchas</a></nav>
+</header>
+<main>
+<section id="types"><h2>Types and literals</h2><p class="intro">Fixed-width scalars are <code>Scalar[DType]</code> aliases; <code>Int</code> is pointer-sized (64-bit).</p><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">int</span> i = <span class="n">1</span>;
+<span class="k">long</span> <span class="k">long</span> l = <span class="n">2</span>;
+ptrdiff_t n = <span class="n">3</span>;
+size_t u = <span class="n">4</span>;
+<span class="k">unsigned</span> <span class="k">char</span> c = <span class="n">65</span>;
+<span class="k">double</span> d = <span class="n">1.5</span>;
+<span class="k">float</span> f = <span class="n">1.5f</span>;
+<span class="k">bool</span> b = <span class="k">true</span>;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> i: <span class="t">Int32</span> = <span class="n">1</span>        <span class="c"># int</span>
+<span class="k">var</span> l: <span class="t">Int64</span> = <span class="n">2</span>        <span class="c"># long long, int64_t</span>
+<span class="k">var</span> n: <span class="t">Int</span> = <span class="n">3</span>          <span class="c"># ptrdiff_t: Int is 64-bit</span>
+<span class="k">var</span> u: <span class="t">UInt64</span> = <span class="n">4</span>       <span class="c"># size_t, uint64_t</span>
+<span class="k">var</span> c: <span class="t">UInt8</span> = <span class="n">65</span>       <span class="c"># unsigned char</span>
+<span class="k">var</span> d: <span class="t">Float64</span> = <span class="n">1.5</span>    <span class="c"># double</span>
+<span class="k">var</span> f: <span class="t">Float32</span> = <span class="n">1.5</span>    <span class="c"># float</span>
+<span class="k">var</span> b: <span class="t">Bool</span> = <span class="k">True</span>      <span class="c"># bool</span></pre></div></div><div class="row"><pre class="code cpp"><span class="k">int</span> h = <span class="n">0xFF</span>;
+<span class="k">int</span> m = <span class="n">0b101</span>;
+<span class="k">double</span> e = <span class="n">1e</span>-<span class="n">3</span>;
+<span class="k">float</span> f = <span class="n">1.1f</span>;
+<span class="k">int</span> a = <span class="s">&#x27;a&#x27;</span>;
+<span class="k">std</span>::string z(<span class="n">1</span>, <span class="s">&#x27;b&#x27;</span>);
+<span class="k">const</span> <span class="k">char</span> *s = <span class="s">&quot;text&quot;</span>;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> h = <span class="n">0xFF</span>            <span class="c"># 255, an Int</span>
+<span class="k">var</span> m = <span class="n">0b101</span>           <span class="c"># 5</span>
+<span class="k">var</span> e = <span class="n">1e</span>-<span class="n">3</span>            <span class="c"># a double literal</span>
+<span class="k">var</span> f = <span class="t">Float32</span>(<span class="n">1.1</span>)    <span class="c"># 1.1f</span>
+<span class="k">var</span> a = ord(<span class="s">&quot;a&quot;</span>)        <span class="c"># &#x27;a&#x27; -&gt; 97</span>
+<span class="k">var</span> z = chr(<span class="n">98</span>)         <span class="c"># &quot;b&quot; (a String)</span>
+<span class="k">var</span> s = <span class="s">&quot;text&quot;</span>          <span class="c"># const char* -&gt; StringLiteral</span>
+print(h, m, e, f, a, z, s)</pre><div class="out"><span class="lbl">prints</span><pre>255 5 0.001 1.1 97 b text</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">int</span> a = -<span class="n">7</span>, b = <span class="n">2</span>;
+a / b;              <span class="c">// -3</span>
+a % b;              <span class="c">// -1 (sign of a)</span></pre><div class="m"><pre class="code mojo">print(a / b, a // b, a % b)   <span class="c"># a = -7, b = 2</span>
+<span class="c"># C++ a % b (sign of the dividend):</span>
+<span class="k">var</span> r = a - (a / b) * b
+print(r)</pre><div class="out"><span class="lbl">prints</span><pre>-3 -4 1
+-1</pre></div><p class="note"><code>/</code> truncates as in C++; <code>%</code> and <code>//</code> floor.</p></div></div><div class="row"><pre class="code cpp">(<span class="k">int</span>)x; (<span class="k">int</span>)-x;   <span class="c">// x = 3.7: 3 -3</span>
+(<span class="k">double</span>)k / <span class="n">2</span>;
+(int8_t)<span class="n">300</span>;        <span class="c">// 44</span>
+0u - <span class="n">1</span>;             <span class="c">// 4294967295</span>
+uint8_t c = <span class="n">255</span>; ++c;  <span class="c">// 0</span></pre><div class="m"><pre class="code mojo">print(<span class="t">Int</span>(x), <span class="t">Int</span>(-x))            <span class="c"># (int)x</span>
+print(<span class="t">Float64</span>(k) / <span class="n">2.0</span>)           <span class="c"># (double)k / 2</span>
+print(<span class="t">Int64</span>(<span class="n">300</span>).cast[<span class="t">DType</span>.int8]())  <span class="c"># (int8_t)300</span>
+print(<span class="t">UInt32</span>(<span class="n">0</span>) - <span class="n">1</span>, <span class="t">UInt8</span>(<span class="n">255</span>) + <span class="n">1</span>)  <span class="c"># unsigned wrap</span></pre><div class="out"><span class="lbl">prints</span><pre>3 -3
+3.5
+44
+4294967295 0</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">int</span> y = INT_MAX;
+y += <span class="n">1</span>;             <span class="c">// UB; wraps on x86</span>
+<span class="k">long</span> <span class="k">long</span> x = INT_MAX;
+x += <span class="n">1</span>;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> x: <span class="t">Int</span> = <span class="n">2147483647</span>
+x += <span class="n">1</span>                  <span class="c"># Int is 64-bit: no wrap</span>
+<span class="k">var</span> y = <span class="t">Int32</span>(<span class="n">2147483647</span>)
+y += <span class="n">1</span>                  <span class="c"># wraps like int on x86</span>
+print(x, y)</pre><div class="out"><span class="lbl">prints</span><pre>2147483648 -2147483648</pre></div></div></div><div class="row"><pre class="code cpp">LLONG_MAX, LLONG_MIN
+DBL_MAX
+DBL_EPSILON
+NAN, INFINITY
+<span class="k">sizeof</span>(<span class="k">double</span>), <span class="k">sizeof</span>(<span class="k">int</span>)</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.math <span class="k">import</span> nan, inf, ulp
+<span class="k">from</span> std.sys <span class="k">import</span> size_of
+print(<span class="t">Int</span>.<span class="t">MAX</span>, <span class="t">Int</span>.<span class="t">MIN</span>)
+print(<span class="t">Float64</span>.<span class="t">MAX_FINITE</span>)          <span class="c"># DBL_MAX</span>
+print(ulp(<span class="t">Float64</span>(<span class="n">1.0</span>)))           <span class="c"># DBL_EPSILON</span>
+print(nan[<span class="t">DType</span>.float64](), inf[<span class="t">DType</span>.float64]())
+print(size_of[<span class="t">Float64</span>](), size_of[<span class="t">Int32</span>]())</pre><div class="out"><span class="lbl">prints</span><pre>9223372036854775807 -9223372036854775808
+1.7976931348623157e+308
+2.220446049250313e-16
+nan inf
+8 4</pre></div><p class="note"><code>ulp(1.0)</code> equals <code>DBL_EPSILON</code>.</p></div></div></div><aside class="traps"><h3>Traps</h3><ul><li><code>%</code> on a negative operand floors (<code>-7 % 2</code> is 1) while <code>/</code> truncates, so <code>(a / b) * b + a % b != a</code> for negatives. Write the remainder as <code>a - (a / b) * b</code>.</li><li><code>Int</code> is 64-bit: arithmetic that relies on 32-bit <code>int</code> wrap-around must use <code>Int32</code>.</li><li>An untyped integer literal is <code>Int</code>; a float literal stays exact until it becomes <code>Float64</code> (see Floating point).</li></ul></aside></section><section id="vars"><h2>Variables and constants</h2><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">auto</span> x = <span class="n">3</span>;
+<span class="k">double</span> y;
+<span class="k">if</span> (cond) y = <span class="n">1.0</span>;
+<span class="k">else</span>      y = <span class="n">2.0</span>;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> x = <span class="n">3</span>               <span class="c"># auto x = 3;  (Int)</span>
+<span class="k">var</span> y: <span class="t">Float64</span>          <span class="c"># double y;</span>
+<span class="k">if</span> cond:
+    y = <span class="n">1.0</span>
+<span class="k">else</span>:
+    y = <span class="n">2.0</span>             <span class="c"># must be set on every path</span>
+print(x, y)</pre></div></div><div class="row"><pre class="code cpp"><span class="k">constexpr</span> <span class="k">int</span> N = <span class="n">3</span>;
+<span class="k">constexpr</span> <span class="k">double</span> G = <span class="n">9.81</span>;</pre><div class="m"><pre class="code mojo"><span class="k">comptime</span> <span class="t">N</span> = <span class="n">3</span>              <span class="c"># constexpr int N = 3;</span>
+<span class="k">comptime</span> <span class="t">G</span>: <span class="t">Float64</span> = <span class="n">9.81</span>  <span class="c"># module-level constant</span></pre></div></div><div class="row"><pre class="code cpp"><span class="k">double</span> x = <span class="n">1.0</span>;
+<span class="k">double</span> &amp;r = x;
+r = <span class="n">5.0</span>;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> x = <span class="n">1.0</span>
+<span class="k">ref</span> r = x               <span class="c"># double &amp;r = x;</span>
+r = <span class="n">5.0</span>
+print(x)</pre><div class="out"><span class="lbl">prints</span><pre>5.0</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">int</span> counter = <span class="n">0</span>;            <span class="c">// global</span>
+<span class="k">void</span> bump() { ++counter; }</pre><div class="m"><pre class="code mojo"><span class="k">struct</span> <span class="t">State</span>(<span class="t">Movable</span>):      <span class="c"># replaces mutable globals</span>
+    <span class="k">var</span> counter: <span class="t">Int</span>
+    <span class="k">def</span> __init__(<span class="k">out</span> self):
+        self.counter = <span class="n">0</span>
+
+<span class="k">def</span> bump(<span class="k">mut</span> s: <span class="t">State</span>):
+    s.counter += <span class="n">1</span></pre><p class="note">No mutable globals: carry state in a struct passed <code>mut</code>.</p></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::swap(a, b);</pre><div class="m"><pre class="code mojo">swap(a, b)              <span class="c"># std::swap(a, b);</span></pre></div></div></div><aside class="traps"><h3>Traps</h3><ul><li><code>x = 3</code> without <code>var</code> is an error: <q>implicit declaration of 'x' is not allowed</q>. <code>let</code> and <code>alias</code> are gone.</li><li>Module-level <code>var</code> is refused: <q>global variables are not supported</q>. Use <code>comptime</code> for constants.</li><li>Reading a <code>var</code> that may be unset is a compile error (<q>use of uninitialized value 'x'</q>), not undefined behaviour.</li></ul></aside></section><section id="funcs"><h2>Functions and argument conventions</h2><p class="intro">Conventions: <code>imm</code> (default, read-only), <code>mut</code> (T&amp;), <code>var</code> (owned copy or moved-in value), <code>out</code> (constructs the result), <code>ref</code>, <code>deinit</code>.</p><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">double</span> total(<span class="k">const</span> <span class="k">std</span>::vector&lt;<span class="k">double</span>&gt; &amp;v);
+<span class="k">void</span> scale(<span class="k">std</span>::vector&lt;<span class="k">double</span>&gt; &amp;v, <span class="k">double</span> k);
+<span class="k">void</span> consume(<span class="k">std</span>::string s);
+Pair make() { <span class="k">return</span> Pair{<span class="n">1</span>, <span class="n">2</span>}; }
+
+scale(v, <span class="n">3.0</span>);
+consume(<span class="k">std</span>::move(s));
+Pair p = make();</pre><div class="m"><pre class="code mojo"><span class="k">def</span> total(v: <span class="t">List</span>[<span class="t">Float64</span>]) -&gt; <span class="t">Float64</span>:   <span class="c"># const T&amp; (imm)</span>
+    <span class="k">var</span> s = <span class="n">0.0</span>
+    <span class="k">for</span> i <span class="k">in</span> range(len(v)):
+        s += v[i]
+    <span class="k">return</span> s
+
+<span class="k">def</span> scale(<span class="k">mut</span> v: <span class="t">List</span>[<span class="t">Float64</span>], k: <span class="t">Float64</span>):  <span class="c"># T&amp;</span>
+    <span class="k">for</span> i <span class="k">in</span> range(len(v)):
+        v[i] *= k
+
+<span class="k">def</span> consume(<span class="k">var</span> s: <span class="t">String</span>):         <span class="c"># T by value / T&amp;&amp;</span>
+    s += <span class="s">&quot;!&quot;</span>
+    print(s)
+
+<span class="k">def</span> make(<span class="k">out</span> p: <span class="t">Pair</span>):              <span class="c"># builds the result</span>
+    p = <span class="t">Pair</span>(<span class="n">1</span>, <span class="n">2</span>)
+
+<span class="k">var</span> v: <span class="t">List</span>[<span class="t">Float64</span>] = [<span class="n">1.0</span>, <span class="n">2.0</span>]
+scale(v, <span class="n">3.0</span>)                   <span class="c"># no &amp; at the call</span>
+<span class="k">var</span> s = <span class="t">String</span>(<span class="s">&quot;hi&quot;</span>)
+consume(s^)                     <span class="c"># std::move(s)</span>
+<span class="k">var</span> p = make()
+print(total(v), p.a)</pre><div class="out"><span class="lbl">prints</span><pre>hi!
+9.0 1</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">double</span> scale(<span class="k">double</span> x, <span class="k">double</span> k = <span class="n">2.0</span>);
+<span class="k">double</span> area(<span class="k">double</span> r);
+<span class="k">double</span> area(<span class="k">double</span> w, <span class="k">double</span> h);
+<span class="k">int</span> total(<span class="k">std</span>::initializer_list&lt;<span class="k">int</span>&gt; xs);
+
+scale(<span class="n">1.5</span>); scale(<span class="n">1.5</span>, <span class="n">3.0</span>);
+area(<span class="n">2.0</span>, <span class="n">3.0</span>); total({<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>});</pre><div class="m"><pre class="code mojo"><span class="k">def</span> scale(x: <span class="t">Float64</span>, k: <span class="t">Float64</span> = <span class="n">2.0</span>) -&gt; <span class="t">Float64</span>:
+    <span class="k">return</span> x * k
+
+<span class="k">def</span> area(r: <span class="t">Float64</span>) -&gt; <span class="t">Float64</span>:          <span class="c"># overloads</span>
+    <span class="k">return</span> <span class="n">3.0</span> * r * r
+
+<span class="k">def</span> area(w: <span class="t">Float64</span>, h: <span class="t">Float64</span>) -&gt; <span class="t">Float64</span>:
+    <span class="k">return</span> w * h
+
+<span class="k">def</span> total(*xs: <span class="t">Int</span>) -&gt; <span class="t">Int</span>:               <span class="c"># variadic</span>
+    <span class="k">var</span> s = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> xs:
+        s += x
+    <span class="k">return</span> s
+
+print(scale(<span class="n">1.5</span>), scale(<span class="n">1.5</span>, k=<span class="n">3.0</span>), area(<span class="n">2.0</span>, <span class="n">3.0</span>), total(<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>))</pre><div class="out"><span class="lbl">prints</span><pre>3.0 4.5 6.0 6</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">double</span> check(<span class="k">double</span> x) {
+  <span class="k">if</span> (x &lt; <span class="n">0</span>) <span class="k">throw</span> <span class="k">std</span>::domain_error(<span class="s">&quot;negative&quot;</span>);
+  <span class="k">return</span> x;
+}
+<span class="k">double</span> caller() { <span class="k">return</span> check(<span class="n">2.0</span>); }</pre><div class="m"><pre class="code mojo"><span class="k">def</span> check(x: <span class="t">Float64</span>) <span class="k">raises</span> -&gt; <span class="t">Float64</span>:
+    <span class="k">if</span> x &lt; <span class="n">0</span>:
+        <span class="k">raise</span> <span class="t">Error</span>(<span class="s">&quot;negative: &quot;</span>, x)
+    <span class="k">return</span> x
+
+<span class="k">def</span> caller() <span class="k">raises</span> -&gt; <span class="t">Float64</span>:   <span class="c"># must say raises too</span>
+    <span class="k">return</span> check(<span class="n">2.0</span>)</pre></div></div><div class="row"><pre class="code cpp"><span class="k">template</span> &lt;<span class="k">class</span> F&gt; <span class="k">int</span> apply(F f, <span class="k">int</span> x) { <span class="k">return</span> f(x); }
+<span class="k">int</span> k = <span class="n">3</span>;
+<span class="k">auto</span> times_k = [&amp;](<span class="k">int</span> x) { <span class="k">return</span> x * k; };
+apply(times_k, <span class="n">5</span>);</pre><div class="m"><pre class="code mojo"><span class="k">def</span> apply[f: <span class="k">def</span>(<span class="t">Int</span>) <span class="k">capturing</span> -&gt; <span class="t">Int</span>](x: <span class="t">Int</span>) -&gt; <span class="t">Int</span>:
+    <span class="k">return</span> f(x)
+
+<span class="k">var</span> k = <span class="n">3</span>
+<span class="k">def</span> times_k(x: <span class="t">Int</span>) <span class="k">capturing</span> -&gt; <span class="t">Int</span>:   <span class="c"># [&amp;](int x){ return x * k; }</span>
+    <span class="k">return</span> x * k
+print(apply[times_k](<span class="n">5</span>))</pre><div class="out"><span class="lbl">prints</span><pre>15</pre></div><p class="note">1.2 warns that <code>k</code> is never used; it is captured. Spurious.</p></div></div><div class="row"><pre class="code cpp"><span class="k">int</span> twice(<span class="k">int</span> x) { <span class="k">return</span> <span class="n">2</span> * x; }
+<span class="k">int</span> apply(<span class="k">int</span> (*f)(<span class="k">int</span>), <span class="k">int</span> x) { <span class="k">return</span> f(x); }
+apply(twice, <span class="n">4</span>);</pre><div class="m"><pre class="code mojo"><span class="k">def</span> twice(x: <span class="t">Int</span>) -&gt; <span class="t">Int</span>:
+    <span class="k">return</span> <span class="n">2</span> * x
+
+<span class="k">def</span> apply(f: <span class="k">def</span>(<span class="t">Int</span>) <span class="k">thin</span> -&gt; <span class="t">Int</span>, x: <span class="t">Int</span>) -&gt; <span class="t">Int</span>:  <span class="c"># int (*f)(int)</span>
+    <span class="k">return</span> f(x)
+
+print(apply(twice, <span class="n">4</span>))</pre></div></div><div class="row"><pre class="code cpp">[[gnu::always_inline]] <span class="k">inline</span> <span class="k">double</span> sq(<span class="k">double</span> x);
+[[gnu::noinline]] <span class="k">double</span> cube(<span class="k">double</span> x);</pre><div class="m"><pre class="code mojo">@always_inline
+<span class="k">def</span> sq(x: <span class="t">Float64</span>) -&gt; <span class="t">Float64</span>:
+    <span class="k">return</span> x * x
+
+@no_inline
+<span class="k">def</span> cube(x: <span class="t">Float64</span>) -&gt; <span class="t">Float64</span>:
+    <span class="k">return</span> x * x * x</pre></div></div></div><aside class="traps"><h3>Traps</h3><ul><li><code>read</code>, <code>inout</code>, <code>owned</code>, <code>borrowed</code> are refused (<q>'read' was removed; use 'imm'</q>; the others: <q>expected ')' in argument list</q>). <code>fn</code> too: <q>'fn' has been removed; use 'def' instead</q>.</li><li>A <code>def</code> does not raise unless it says <code>raises</code>; calling a raising function without it: <q>cannot call function that may raise in a context that cannot raise</q>.</li><li>A <code>mut</code> argument takes no <code>&amp;</code> at the call, so a call that mutates looks like one that does not: read the signature.</li><li>A runtime function-pointer type needs <code>thin</code>: <code>def(Int) -&gt; Int</code> refuses a plain function.</li></ul></aside></section><section id="control"><h2>Control flow</h2><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">if</span> (x &gt; <span class="n">10</span>) ...
+<span class="k">else</span> <span class="k">if</span> (x &gt; <span class="n">0</span>) ...
+<span class="k">else</span> ...
+<span class="k">int</span> sign = x &gt;= <span class="n">0</span> ? <span class="n">1</span> : -<span class="n">1</span>;</pre><div class="m"><pre class="code mojo"><span class="k">if</span> x &gt; <span class="n">10</span>:
+    print(<span class="s">&quot;big&quot;</span>)
+<span class="k">elif</span> x &gt; <span class="n">0</span>:
+    print(<span class="s">&quot;small&quot;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&quot;none&quot;</span>)
+<span class="k">var</span> sign = <span class="n">1</span> <span class="k">if</span> x &gt;= <span class="n">0</span> <span class="k">else</span> -<span class="n">1</span>      <span class="c"># x &gt;= 0 ? 1 : -1</span></pre></div></div><div class="row"><pre class="code cpp"><span class="k">bool</span> ok = x &gt; <span class="n">0</span> &amp;&amp; !(x == <span class="n">3</span> || x == <span class="n">4</span>);
+x &amp; <span class="n">4</span>; x | <span class="n">1</span>; x ^ <span class="n">1</span>; x &lt;&lt; <span class="n">2</span>; ~x;
+<span class="n">5</span> &amp; <span class="n">4</span> == <span class="n">4</span>;     <span class="c">// 5 &amp; (4 == 4) -&gt; 1</span>
+<span class="n">0</span> &lt; x &lt; <span class="n">10</span>;     <span class="c">// (0 &lt; x) &lt; 10 -&gt; true</span></pre><div class="m"><pre class="code mojo"><span class="k">var</span> ok = x &gt; <span class="n">0</span> <span class="k">and</span> <span class="k">not</span> (x == <span class="n">3</span> <span class="k">or</span> x == <span class="n">4</span>)   <span class="c"># &amp;&amp; ! ||</span>
+print(ok, x &amp; <span class="n">4</span>, x | <span class="n">1</span>, x ^ <span class="n">1</span>, x &lt;&lt; <span class="n">2</span>, ~x)
+print(<span class="n">5</span> &amp; <span class="n">4</span> == <span class="n">4</span>)       <span class="c"># C++: 5 &amp; (4 == 4) -&gt; 1</span>
+print(<span class="n">0</span> &lt; x &lt; <span class="n">10</span>)       <span class="c"># C++: (0 &lt; x) &lt; 10 -&gt; true</span></pre><div class="out"><span class="lbl">prints</span><pre>True 4 21 21 80 -21
+True
+False</pre></div><p class="note">x = 20.</p></div></div><div class="row"><pre class="code cpp"><span class="k">switch</span> (code) {
+<span class="k">case</span> <span class="n">1</span>: ...; <span class="k">break</span>;
+<span class="k">case</span> <span class="n">2</span>: <span class="k">case</span> <span class="n">3</span>: ...; <span class="k">break</span>;
+<span class="k">default</span>: ...;
+}</pre><div class="m"><pre class="code mojo"><span class="k">if</span> code == <span class="n">1</span>:           <span class="c"># switch (code) { case 1: ...</span>
+    print(<span class="s">&quot;one&quot;</span>)
+<span class="k">elif</span> code == <span class="n">2</span> <span class="k">or</span> code == <span class="n">3</span>:   <span class="c"># case 2: case 3:</span>
+    print(<span class="s">&quot;two or three&quot;</span>)
+<span class="k">else</span>:                   <span class="c"># default:</span>
+    print(<span class="s">&quot;other&quot;</span>)</pre></div></div><div class="row"><pre class="code cpp">assert(n &gt; <span class="n">0</span> &amp;&amp; <span class="s">&quot;n must be positive&quot;</span>);
+<span class="k">if</span> (n &gt; <span class="n">100</span>) <span class="k">std</span>::abort();</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.os <span class="k">import</span> abort
+debug_assert(n &gt; <span class="n">0</span>, <span class="s">&quot;n must be positive&quot;</span>)   <span class="c"># assert()</span>
+<span class="k">if</span> n &gt; <span class="n">100</span>:
+    abort(<span class="s">&quot;n out of range&quot;</span>)                 <span class="c"># std::abort()</span></pre></div></div><div class="row"><pre class="code cpp">assert(argc &gt; <span class="n">5</span>);   <span class="c">// aborts unless NDEBUG</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.sys <span class="k">import</span> argv
+debug_assert(len(argv()) &gt; <span class="n">5</span>, <span class="s">&quot;argc &gt; 5&quot;</span>)   <span class="c"># false at run time</span>
+print(<span class="s">&quot;default build: debug_assert did not stop&quot;</span>)</pre><div class="out"><span class="lbl">prints</span><pre>default build: debug_assert did not stop</pre></div></div></div></div><aside class="traps"><h3>Traps</h3><ul><li>Python precedence: comparisons bind looser than <code>&amp;</code>, <code>|</code>, <code>^</code>, so <code>5 &amp; 4 == 4</code> is <code>(5 &amp; 4) == 4</code>. Parenthesise every mixed expression.</li><li><code>a &lt; b &lt; c</code> chains (<code>a &lt; b and b &lt; c</code>); in C++ it compares a <code>bool</code> with <code>c</code>.</li><li><code>debug_assert</code> is compiled out of a default <code>mojo build</code>, as shown; a C++ <code>assert</code> is on unless <code>NDEBUG</code>.</li><li>No <code>switch</code>, fall-through or <code>goto</code>.</li></ul></aside></section><section id="loops"><h2>Loops</h2><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">3</span>; ++i)
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">10</span>; i &gt; <span class="n">0</span>; i -= <span class="n">3</span>)
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">2</span>; i &gt;= <span class="n">0</span>; --i)</pre><div class="m"><pre class="code mojo"><span class="k">for</span> i <span class="k">in</span> range(<span class="n">3</span>):              <span class="c"># i = 0; i &lt; 3; ++i</span>
+    print(i, end=<span class="s">&quot; &quot;</span>)
+<span class="k">for</span> i <span class="k">in</span> range(<span class="n">10</span>, <span class="n">0</span>, -<span class="n">3</span>):      <span class="c"># i = 10; i &gt; 0; i -= 3</span>
+    print(i, end=<span class="s">&quot; &quot;</span>)
+<span class="k">for</span> i <span class="k">in</span> reversed(range(<span class="n">3</span>)):    <span class="c"># i = 2; i &gt;= 0; --i</span>
+    print(i, end=<span class="s">&quot; &quot;</span>)
+print()</pre><div class="out"><span class="lbl">prints</span><pre>0 1 2 10 7 4 1 2 1 0 </pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">int</span> i = <span class="n">0</span>;
+<span class="k">do</span> { ++i; } <span class="k">while</span> (i &lt; <span class="n">3</span>);</pre><div class="m"><pre class="code mojo"><span class="k">var</span> i = <span class="n">0</span>
+<span class="k">while</span> <span class="k">True</span>:             <span class="c"># do { ++i; } while (i &lt; 3);</span>
+    i += <span class="n">1</span>
+    <span class="k">if</span> <span class="k">not</span> (i &lt; <span class="n">3</span>):
+        <span class="k">break</span>
+print(i)</pre><div class="out"><span class="lbl">prints</span><pre>3</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">int</span> n = <span class="n">3</span>;
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; n; ++i) {
+  n = <span class="n">10</span>;           <span class="c">// loop now runs to 10</span>
+}</pre><div class="m"><pre class="code mojo"><span class="k">var</span> n = <span class="n">3</span>
+<span class="k">for</span> i <span class="k">in</span> range(n):      <span class="c"># bound read once</span>
+    n = <span class="n">10</span>
+    print(i, end=<span class="s">&quot; &quot;</span>)
+print()</pre><div class="out"><span class="lbl">prints</span><pre>0 1 2 </pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">for</span> (<span class="k">auto</span> &amp;x : xs) x *= <span class="n">2</span>;
+<span class="k">for</span> (<span class="k">const</span> <span class="k">auto</span> &amp;x : xs) <span class="k">std</span>::cout &lt;&lt; x;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> xs: <span class="t">List</span>[<span class="t">Float64</span>] = [<span class="n">1.0</span>, <span class="n">2.0</span>]
+<span class="k">for</span> <span class="k">ref</span> x <span class="k">in</span> xs:        <span class="c"># for (auto &amp;x : xs)</span>
+    x *= <span class="n">2</span>
+<span class="k">for</span> x <span class="k">in</span> xs:            <span class="c"># for (const auto &amp;x : xs)</span>
+    print(x, end=<span class="s">&quot; &quot;</span>)
+print()</pre><div class="out"><span class="lbl">prints</span><pre>2.0 4.0 </pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::vector&lt;H&gt; xs;   <span class="c">// H holds a unique_ptr</span>
+<span class="k">for</span> (<span class="k">auto</span> &amp;e : xs) *e.p += <span class="n">10</span>;</pre><div class="m"><pre class="code mojo"><span class="k">for</span> i <span class="k">in</span> range(len(xs)):    <span class="c"># List[H], H move-only</span>
+    <span class="k">ref</span> e = xs[i]
+    e.p[] += <span class="n">10</span></pre><div class="out"><span class="lbl">prints</span><pre>11 12</pre></div></div></div></div><aside class="traps"><h3>Traps</h3><ul><li>The loop variable is read-only: <code>i += 2</code> inside <code>for</code> is <q>expression must be mutable for in-place operator destination</q>. A C++ loop that edits <code>i</code> becomes a <code>while</code>.</li><li>The variable is gone after the loop: <q>use of unknown declaration 'i'</q>. Keep a separate <code>var</code> when C++ reads it afterwards.</li><li><code>range(n)</code> reads <code>n</code> once. There is no float <code>range</code>: use <code>while</code>.</li><li><code>for e in xs</code> and <code>for ref e in xs</code> over move-only elements fail when instantiated: <q>List iteration requires the element to be <code>Copyable</code></q>, and <code>mojo package</code> does not catch it. Loop by index.</li></ul></aside></section><section id="structs"><h2>Structs, traits and lifecycle</h2><p class="intro">No classes, inheritance or virtual functions. A struct lists the traits it conforms to.</p><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">class</span> Account {
+  <span class="k">std</span>::string owner; <span class="k">double</span> balance;
+<span class="k">public</span>:
+  Account(<span class="k">std</span>::string o, <span class="k">double</span> b = <span class="n">0.0</span>);
+  <span class="k">double</span> get() <span class="k">const</span> { <span class="k">return</span> balance; }
+  <span class="k">void</span> deposit(<span class="k">double</span> x) { balance += x; }
+  <span class="k">static</span> <span class="k">std</span>::string bank() { <span class="k">return</span> <span class="s">&quot;ACME&quot;</span>; }
+};</pre><div class="m"><pre class="code mojo"><span class="k">struct</span> <span class="t">Account</span>(<span class="t">Movable</span>):
+    <span class="k">var</span> owner: <span class="t">String</span>
+    <span class="k">var</span> balance: <span class="t">Float64</span>
+
+    <span class="k">def</span> __init__(<span class="k">out</span> self, owner: <span class="t">String</span>, balance: <span class="t">Float64</span> = <span class="n">0.0</span>):
+        self.owner = owner
+        self.balance = balance
+
+    <span class="k">def</span> get(self) -&gt; <span class="t">Float64</span>:           <span class="c"># double get() const</span>
+        <span class="k">return</span> self.balance
+
+    <span class="k">def</span> deposit(<span class="k">mut</span> self, x: <span class="t">Float64</span>):  <span class="c"># non-const method</span>
+        self.balance += x
+
+    @staticmethod
+    <span class="k">def</span> bank() -&gt; <span class="t">String</span>:               <span class="c"># static method</span>
+        <span class="k">return</span> <span class="s">&quot;ACME&quot;</span></pre></div></div><div class="row"><pre class="code cpp"><span class="k">struct</span> P { <span class="k">double</span> x, y; };
+P a{<span class="n">1.0</span>, <span class="n">2.0</span>};
+P b = a;
+b.x = <span class="n">5.0</span>;</pre><div class="m"><pre class="code mojo">@fieldwise_init
+<span class="k">struct</span> <span class="t">P</span>(<span class="t">ImplicitlyCopyable</span>, <span class="t">Movable</span>):   <span class="c"># plain C struct</span>
+    <span class="k">var</span> x: <span class="t">Float64</span>
+    <span class="k">var</span> y: <span class="t">Float64</span>
+
+<span class="k">var</span> a = <span class="t">P</span>(<span class="n">1.0</span>, <span class="n">2.0</span>)
+<span class="k">var</span> b = a               <span class="c"># copies (ImplicitlyCopyable)</span>
+b.x = <span class="n">5.0</span>
+print(a.x, b.x)</pre><div class="out"><span class="lbl">prints</span><pre>1.0 5.0</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">struct</span> C {
+  <span class="k">std</span>::vector&lt;<span class="k">int</span>&gt; xs{<span class="n">1</span>, <span class="n">2</span>};
+  C() = <span class="k">default</span>;
+  C(<span class="k">const</span> C &amp;o) : xs(o.xs) { puts(<span class="s">&quot;copy&quot;</span>); }
+};
+C b = a;</pre><div class="m"><pre class="code mojo"><span class="k">struct</span> <span class="t">C</span>(<span class="t">Copyable</span>):
+    <span class="k">var</span> xs: <span class="t">List</span>[<span class="t">Int</span>]
+    <span class="k">def</span> __init__(<span class="k">out</span> self):
+        self.xs = [<span class="n">1</span>, <span class="n">2</span>]
+    <span class="k">def</span> __init__(<span class="k">out</span> self, *, copy: <span class="k">Self</span>):   <span class="c"># C(const C&amp;)</span>
+        self.xs = copy.xs.copy()
+        print(<span class="s">&quot;copy&quot;</span>)
+
+<span class="k">var</span> a = <span class="t">C</span>()
+<span class="k">var</span> b = a.copy()        <span class="c"># explicit; var b = a is refused</span>
+b.xs.append(<span class="n">3</span>)
+print(len(a.xs), len(b.xs))</pre><div class="out"><span class="lbl">prints</span><pre>copy
+2 3</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">struct</span> R {
+  <span class="k">std</span>::string name;
+  R(<span class="k">std</span>::string n);
+  R(R &amp;&amp;o);
+  ~R();
+};
+{ R a(<span class="s">&quot;a&quot;</span>); R b = <span class="k">std</span>::move(a); ... }
+<span class="c">// ~R runs at the closing brace</span></pre><div class="m"><pre class="code mojo"><span class="k">struct</span> <span class="t">R</span>(<span class="t">Movable</span>):
+    <span class="k">var</span> name: <span class="t">String</span>
+    <span class="k">def</span> __init__(<span class="k">out</span> self, name: <span class="t">String</span>):
+        self.name = name
+        print(<span class="s">&quot;init&quot;</span>, name)
+    <span class="k">def</span> __init__(<span class="k">out</span> self, *, <span class="k">deinit</span> move: <span class="k">Self</span>):  <span class="c"># R(R&amp;&amp;)</span>
+        self.name = move.name^
+        print(<span class="s">&quot;move&quot;</span>, self.name)
+    <span class="k">def</span> __deinit__(<span class="k">deinit</span> self):                   <span class="c"># ~R()</span>
+        print(<span class="s">&quot;deinit&quot;</span>, self.name)
+
+<span class="k">var</span> a = <span class="t">R</span>(<span class="s">&quot;a&quot;</span>)
+<span class="k">var</span> b = a^              <span class="c"># std::move(a)</span>
+_ = b.name              <span class="c"># last use of b</span>
+print(<span class="s">&quot;end of scope&quot;</span>)</pre><div class="out"><span class="lbl">prints</span><pre>init a
+move a
+deinit a
+end of scope</pre></div><p class="note"><code>deinit</code> printed before <code>end of scope</code>: destruction is after the last use.</p></div></div><div class="row"><pre class="code cpp">V2 operator+(V2, V2);
+<span class="k">bool</span> operator==(V2, V2);
+<span class="k">std</span>::ostream &amp;operator&lt;&lt;(<span class="k">std</span>::ostream &amp;, V2);</pre><div class="m"><pre class="code mojo">@fieldwise_init
+<span class="k">struct</span> <span class="t">V2</span>(<span class="t">ImplicitlyCopyable</span>, <span class="t">Movable</span>, <span class="t">Writable</span>):
+    <span class="k">var</span> x: <span class="t">Float64</span>
+    <span class="k">var</span> y: <span class="t">Float64</span>
+    <span class="k">def</span> __add__(self, o: <span class="k">Self</span>) -&gt; <span class="k">Self</span>:      <span class="c"># operator+</span>
+        <span class="k">return</span> <span class="k">Self</span>(self.x + o.x, self.y + o.y)
+    <span class="k">def</span> __eq__(self, o: <span class="k">Self</span>) -&gt; <span class="t">Bool</span>:       <span class="c"># operator==</span>
+        <span class="k">return</span> self.x == o.x <span class="k">and</span> self.y == o.y
+    <span class="k">def</span> write_to(self, <span class="k">mut</span> w: <span class="t">Some</span>[<span class="t">Writer</span>]): <span class="c"># operator&lt;&lt;</span>
+        w.write(<span class="s">&quot;(&quot;</span>, self.x, <span class="s">&quot;, &quot;</span>, self.y, <span class="s">&quot;)&quot;</span>)
+
+<span class="k">var</span> a = <span class="t">V2</span>(<span class="n">1.0</span>, <span class="n">2.0</span>)
+print(a + a, a == a)</pre><div class="out"><span class="lbl">prints</span><pre>(2.0, 4.0) True</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">struct</span> Grid {
+  <span class="k">std</span>::vector&lt;<span class="k">double</span>&gt; v;
+  <span class="k">double</span> &amp;operator[](<span class="k">int</span> i) { <span class="k">return</span> v[i]; }
+};</pre><div class="m"><pre class="code mojo"><span class="k">struct</span> <span class="t">Grid</span>(<span class="t">Movable</span>):
+    <span class="k">var</span> v: <span class="t">List</span>[<span class="t">Float64</span>]
+    <span class="k">def</span> __init__(<span class="k">out</span> self, n: <span class="t">Int</span>):
+        self.v = <span class="t">List</span>[<span class="t">Float64</span>](length=n, fill=<span class="n">0.0</span>)
+    <span class="c"># double&amp; operator[](int i)</span>
+    <span class="k">def</span> __getitem__(<span class="k">ref</span> self, i: <span class="t">Int</span>) -&gt; <span class="k">ref</span>[self.v[i]] <span class="t">Float64</span>:
+        <span class="k">return</span> self.v[i]
+
+<span class="k">var</span> g = <span class="t">Grid</span>(<span class="n">3</span>)
+g[<span class="n">1</span>] = <span class="n">4.0</span>
+print(g[<span class="n">1</span>])</pre><div class="out"><span class="lbl">prints</span><pre>4.0</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">struct</span> Shape { <span class="k">virtual</span> <span class="k">double</span> area() <span class="k">const</span> = <span class="n">0</span>; };
+<span class="k">struct</span> Sq : Shape { <span class="k">double</span> s;
+  <span class="k">double</span> area() <span class="k">const</span> <span class="k">override</span> { <span class="k">return</span> s * s; } };
+<span class="k">template</span> &lt;<span class="k">class</span> T&gt; <span class="k">double</span> total(<span class="k">const</span> T &amp;x)
+{ <span class="k">return</span> x.area(); }</pre><div class="m"><pre class="code mojo"><span class="k">trait</span> <span class="t">Shape</span>:                    <span class="c"># abstract base / concept</span>
+    <span class="k">def</span> area(self) -&gt; <span class="t">Float64</span>: ...
+
+@fieldwise_init
+<span class="k">struct</span> <span class="t">Sq</span>(<span class="t">Shape</span>, <span class="t">Copyable</span>):
+    <span class="k">var</span> s: <span class="t">Float64</span>
+    <span class="k">def</span> area(self) -&gt; <span class="t">Float64</span>:
+        <span class="k">return</span> self.s * self.s
+
+<span class="k">def</span> total[<span class="t">T</span>: <span class="t">Shape</span>](x: <span class="t">T</span>) -&gt; <span class="t">Float64</span>:   <span class="c"># static dispatch only</span>
+    <span class="k">return</span> x.area()</pre></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::variant&lt;<span class="k">int</span>, <span class="k">std</span>::string&gt; v = <span class="n">3</span>;
+<span class="k">if</span> (<span class="k">std</span>::holds_alternative&lt;<span class="k">int</span>&gt;(v))
+  <span class="k">std</span>::get&lt;<span class="k">int</span>&gt;(v);
+v = <span class="k">std</span>::string(<span class="s">&quot;x&quot;</span>);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.utils <span class="k">import</span> <span class="t">Variant</span>
+<span class="k">var</span> v = <span class="t">Variant</span>[<span class="t">Int</span>, <span class="t">String</span>](<span class="n">3</span>)   <span class="c"># std::variant&lt;int, std::string&gt;</span>
+<span class="k">if</span> v.isa[<span class="t">Int</span>]():                  <span class="c"># std::holds_alternative</span>
+    print(v[<span class="t">Int</span>])                 <span class="c"># std::get&lt;int&gt;(v)</span>
+v = <span class="t">String</span>(<span class="s">&quot;x&quot;</span>)
+print(v.isa[<span class="t">String</span>]())</pre><div class="out"><span class="lbl">prints</span><pre>3
+True</pre></div><p class="note">For a vector of base pointers, use a <code>Variant</code> of the concrete types.</p></div></div></div><aside class="traps"><h3>Traps</h3><ul><li>Values die after their last use, not at the closing brace. A scope guard (lock, timer, file) must be used at the point where C++ would destroy it.</li><li><code>var b = a</code> copies only <code>ImplicitlyCopyable</code> types; for others: <q>cannot be implicitly copied ... you can copy it explicitly with '.copy()'</q>.</li><li>No default member initialisers (<code>var x: Int = 0</code> is <q>unknown tokens at the end of a declaration</q>): set every field in <code>__init__</code>.</li><li><code>__del__</code> is deprecated (use <code>__deinit__</code>); a move constructor must be <code>__init__(out self, *, deinit move: Self)</code>. Any other name only gets a warning and is not used for moves. <code>@value</code> is removed: use <code>@fieldwise_init</code>.</li></ul></aside></section><section id="memory"><h2>Memory and pointers</h2><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">auto</span> u = <span class="k">std</span>::make_unique&lt;Node&gt;(<span class="n">1</span>);
+u-&gt;v = <span class="n">2</span>;
+<span class="k">std</span>::unique_ptr&lt;Node&gt; maybe = <span class="k">nullptr</span>;
+maybe = <span class="k">std</span>::make_unique&lt;Node&gt;(<span class="n">3</span>);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.memory <span class="k">import</span> <span class="t">OwnedPointer</span>
+<span class="k">var</span> u = <span class="t">OwnedPointer</span>(<span class="t">Node</span>(<span class="n">1</span>))      <span class="c"># make_unique&lt;Node&gt;(1)</span>
+u[].v = <span class="n">2</span>                          <span class="c"># u-&gt;v = 2</span>
+<span class="k">var</span> maybe: <span class="t">Optional</span>[<span class="t">OwnedPointer</span>[<span class="t">Node</span>]] = <span class="k">None</span>   <span class="c"># nullptr</span>
+maybe = <span class="t">OwnedPointer</span>(<span class="t">Node</span>(<span class="n">3</span>))
+<span class="k">if</span> maybe:
+    print(u[].v, maybe.value()[].v)</pre><div class="out"><span class="lbl">prints</span><pre>2 3</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">auto</span> s1 = <span class="k">std</span>::make_shared&lt;Node&gt;(<span class="n">5</span>);
+<span class="k">auto</span> s2 = s1;
+s2-&gt;v = <span class="n">6</span>;
+s1.use_count();     <span class="c">// 2</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.memory <span class="k">import</span> <span class="t">ArcPointer</span>
+<span class="k">var</span> s1 = <span class="t">ArcPointer</span>(<span class="t">Node</span>(<span class="n">5</span>))   <span class="c"># make_shared&lt;Node&gt;(5)</span>
+<span class="k">var</span> s2 = s1                    <span class="c"># shares, count 2</span>
+s2[].v = <span class="n">6</span>
+print(s1[].v, s1.count())</pre><div class="out"><span class="lbl">prints</span><pre>6 1</pre></div><p class="note">Count is 1: <code>s2</code> was destroyed after its last use.</p></div></div><div class="row"><pre class="code cpp"><span class="k">double</span> x = <span class="n">1.0</span>;
+<span class="k">double</span> *p = &amp;x;
+*p = <span class="n">3.0</span>;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> x = <span class="n">1.0</span>
+<span class="k">var</span> p = <span class="t">Pointer</span>(to=x)      <span class="c"># double *p = &amp;x;</span>
+p[] = <span class="n">3.0</span>                  <span class="c"># *p = 3.0;</span>
+print(x)</pre><div class="out"><span class="lbl">prints</span><pre>3.0</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">struct</span> Node { <span class="k">double</span> v; Node *next = <span class="k">nullptr</span>; };
+a.next = &amp;b;
+<span class="k">if</span> (a.next) a.next-&gt;v = <span class="n">9.0</span>;</pre><div class="m"><pre class="code mojo"><span class="k">struct</span> <span class="t">Node</span>(<span class="t">Movable</span>):          <span class="c"># Node *next (nullable, non-owning)</span>
+    <span class="k">var</span> v: <span class="t">Float64</span>
+    <span class="k">var</span> next: <span class="t">Optional</span>[<span class="t">Pointer</span>[<span class="t">Node</span>, <span class="t">MutUntrackedOrigin</span>]]
+    <span class="k">def</span> __init__(<span class="k">out</span> self, v: <span class="t">Float64</span>):
+        self.v = v
+        self.next = <span class="k">None</span>
+
+<span class="k">var</span> a = <span class="t">Node</span>(<span class="n">1.0</span>)
+<span class="k">var</span> b = <span class="t">Node</span>(<span class="n">2.0</span>)
+a.next = <span class="t">Pointer</span>(to=b).unsafe_origin_cast[<span class="t">MutUntrackedOrigin</span>]()
+<span class="k">if</span> a.next:
+    a.next.value()[].v = <span class="n">9.0</span>
+print(b.v)</pre><div class="out"><span class="lbl">prints</span><pre>9.0</pre></div><p class="note">From EnergyPlus porting: a nullable non-owning <code>T*</code>.</p></div></div><div class="row"><pre class="code cpp"><span class="k">double</span> *p = <span class="k">new</span> <span class="k">double</span>[<span class="n">4</span>];
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; ++i) p[i] = i;
+<span class="k">delete</span>[] p;</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.memory <span class="k">import</span> alloc, dealloc, <span class="t">Layout</span>
+<span class="k">var</span> a = alloc(<span class="t">Layout</span>[<span class="t">Float64</span>](count=<span class="n">4</span>))   <span class="c"># new double[4]</span>
+<span class="k">var</span> p = a.unsafe_ptr()
+<span class="k">for</span> i <span class="k">in</span> range(<span class="n">4</span>):
+    p[unsafe_offset=i] = <span class="t">Float64</span>(i)       <span class="c"># p[i] = i</span>
+print(p[unsafe_offset=<span class="n">3</span>])
+dealloc(a^)                               <span class="c"># delete[] p; (required)</span></pre><div class="out"><span class="lbl">prints</span><pre>3.0</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">auto</span> addr = reinterpret_cast&lt;intptr_t&gt;(&amp;x);
+<span class="k">auto</span> *p = reinterpret_cast&lt;<span class="k">double</span> *&gt;(addr);</pre><div class="m"><pre class="code mojo"><span class="k">var</span> addr = <span class="t">Int</span>(<span class="t">Pointer</span>(to=x))       <span class="c"># (intptr_t)&amp;x</span>
+<span class="k">var</span> p = <span class="t">Pointer</span>[<span class="t">Float64</span>, <span class="t">MutAnyOrigin</span>](unsafe_from_address=addr)
+print(p[])</pre><div class="out"><span class="lbl">prints</span><pre>2.5</pre></div></div></div></div><aside class="traps"><h3>Traps</h3><ul><li><code>UnsafePointer</code> is deprecated in 1.2 (<q>use 'Pointer' instead</q>); positional <code>p[i]</code> is deprecated (<q>use <code>unsafe_offset=</code> instead</q>); <code>UnsafePointer[T].alloc(n)</code> is gone.</li><li><code>alloc</code> returns an <code>Allocation</code> that must be consumed: a missing <code>dealloc</code> is a compile error (<q>'a' abandoned without being explicitly destroyed</q>).</li><li>A <code>Pointer</code> has no null value or default constructor: use <code>Optional[Pointer[...]]</code>.</li><li><code>MutUntrackedOrigin</code> turns off lifetime checking: the pointee's lifetime is yours, as in C++.</li></ul></aside></section><section id="containers"><h2>Containers and strings</h2><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">std</span>::vector&lt;<span class="k">double</span>&gt; v(<span class="n">3</span>, <span class="n">0.0</span>);
+<span class="k">std</span>::vector&lt;<span class="k">double</span>&gt; w; w.reserve(<span class="n">10</span>);
+v.push_back(<span class="n">4.0</span>);
+v.back(); v.size(); w.size();
+v.resize(<span class="n">6</span>, <span class="n">1.0</span>);
+v.insert(v.begin(), <span class="n">9.0</span>);
+v.erase(v.begin()); v.pop_back();
+<span class="k">std</span>::find(v.begin(), v.end(), <span class="n">4.0</span>) != v.end();
+v.clear();</pre><div class="m"><pre class="code mojo"><span class="k">var</span> v = <span class="t">List</span>[<span class="t">Float64</span>](length=<span class="n">3</span>, fill=<span class="n">0.0</span>)   <span class="c"># vector&lt;double&gt; v(3, 0.0)</span>
+<span class="k">var</span> w = <span class="t">List</span>[<span class="t">Float64</span>](capacity=<span class="n">10</span>)          <span class="c"># w.reserve(10)</span>
+v.append(<span class="n">4.0</span>)                               <span class="c"># push_back</span>
+print(v[len(v) - <span class="n">1</span>], len(v), len(w))        <span class="c"># back(), size()</span>
+v.resize(<span class="n">6</span>, <span class="n">1.0</span>)
+v.insert(<span class="n">0</span>, <span class="n">9.0</span>)                            <span class="c"># insert(begin(), 9.0)</span>
+print(v.pop(<span class="n">0</span>), v.pop(), len(v))            <span class="c"># erase(begin()), pop_back</span>
+print(<span class="n">4.0</span> <span class="k">in</span> v)                             <span class="c"># std::find(...) != end()</span>
+v.clear()</pre><div class="out"><span class="lbl">prints</span><pre>4.0 4 0
+9.0 1.0 5
+True</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::vector&lt;<span class="k">int</span>&gt; v{<span class="n">1</span>, <span class="n">2</span>};
+<span class="k">auto</span> w = v;
+w.push_back(<span class="n">3</span>);
+<span class="k">auto</span> m = <span class="k">std</span>::move(w);</pre><div class="m"><pre class="code mojo"><span class="k">var</span> v: <span class="t">List</span>[<span class="t">Int</span>] = [<span class="n">1</span>, <span class="n">2</span>]
+<span class="k">var</span> w = v.copy()        <span class="c"># auto w = v;</span>
+w.append(<span class="n">3</span>)
+<span class="k">var</span> m = w^              <span class="c"># auto m = std::move(w);</span>
+print(len(v), len(m))</pre><div class="out"><span class="lbl">prints</span><pre>2 3</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::vector&lt;<span class="k">std</span>::vector&lt;<span class="k">double</span>&gt;&gt;
+  g(n, <span class="k">std</span>::vector&lt;<span class="k">double</span>&gt;(m, <span class="n">0.0</span>));
+g[<span class="n">1</span>][<span class="n">2</span>] = <span class="n">5.0</span>;</pre><div class="m"><pre class="code mojo"><span class="c"># vector&lt;vector&lt;double&gt;&gt; g(n, vector&lt;double&gt;(m, 0.0));</span>
+<span class="k">var</span> g = <span class="t">List</span>[<span class="t">List</span>[<span class="t">Float64</span>]](length=n, fill=<span class="t">List</span>[<span class="t">Float64</span>](length=m, fill=<span class="n">0.0</span>))
+g[<span class="n">1</span>][<span class="n">2</span>] = <span class="n">5.0</span></pre></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::array&lt;<span class="k">double</span>, <span class="n">3</span>&gt; a{};
+a[<span class="n">1</span>] = <span class="n">2.0</span>;</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.collections <span class="k">import</span> <span class="t">Array</span>
+<span class="k">var</span> a = <span class="t">Array</span>[<span class="t">Float64</span>, <span class="n">3</span>](fill=<span class="n">0.0</span>)   <span class="c"># std::array&lt;double, 3&gt; a{};</span>
+a[<span class="n">1</span>] = <span class="n">2.0</span>
+print(a[<span class="n">1</span>], len(a))</pre><div class="out"><span class="lbl">prints</span><pre>2.0 3</pre></div><p class="note"><code>InlineArray</code> is gone in 1.2: <code>Array</code> from <code>std.collections</code>.</p></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::map&lt;<span class="k">std</span>::string, <span class="k">int</span>&gt; m;
+m[<span class="s">&quot;pear&quot;</span>] = <span class="n">1</span>; m[<span class="s">&quot;apple&quot;</span>] = <span class="n">2</span>;
+<span class="k">for</span> (<span class="k">auto</span> &amp;[k, v] : m) ...   <span class="c">// apple, pear</span>
+m.count(<span class="s">&quot;fig&quot;</span>);
+<span class="k">auto</span> it = m.find(<span class="s">&quot;fig&quot;</span>);
+m.erase(<span class="s">&quot;pear&quot;</span>);</pre><div class="m"><pre class="code mojo"><span class="k">var</span> m = <span class="t">Dict</span>[<span class="t">String</span>, <span class="t">Int</span>]()     <span class="c"># std::map / unordered_map</span>
+m[<span class="s">&quot;pear&quot;</span>] = <span class="n">1</span>
+m[<span class="s">&quot;apple&quot;</span>] = <span class="n">2</span>
+<span class="k">for</span> e <span class="k">in</span> m.items():             <span class="c"># insertion order, not sorted</span>
+    print(e.key, e.value)
+print(<span class="s">&quot;fig&quot;</span> <span class="k">in</span> m, m.get(<span class="s">&quot;fig&quot;</span>, <span class="n">0</span>))   <span class="c"># count(), find()</span>
+<span class="k">var</span> hit = m.get(<span class="s">&quot;fig&quot;</span>)          <span class="c"># Optional[Int]</span>
+print(<span class="t">Bool</span>(hit), m.pop(<span class="s">&quot;pear&quot;</span>), len(m))</pre><div class="out"><span class="lbl">prints</span><pre>pear 1
+apple 2
+False 0
+False 1 1</pre></div></div></div><div class="row"><pre class="code cpp">m[<span class="s">&quot;fig&quot;</span>];    <span class="c">// inserts 0, returns it</span></pre><div class="m"><pre class="code mojo"><span class="k">try</span>:
+    print(m[<span class="s">&quot;fig&quot;</span>])             <span class="c"># C++ m[&quot;fig&quot;] inserts 0</span>
+<span class="k">except</span> e:
+    print(<span class="s">&quot;raised:&quot;</span>, e)</pre><div class="out"><span class="lbl">prints</span><pre>raised: DictKeyError[String]()</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::set&lt;<span class="k">int</span>&gt; s;
+s.insert(<span class="n">3</span>); s.insert(<span class="n">3</span>);
+s.size(); s.count(<span class="n">3</span>);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.collections <span class="k">import</span> <span class="t">Set</span>
+<span class="k">var</span> s = <span class="t">Set</span>[<span class="t">Int</span>]()      <span class="c"># std::set / unordered_set</span>
+s.add(<span class="n">3</span>)                <span class="c"># insert</span>
+s.add(<span class="n">3</span>)
+print(len(s), <span class="n">3</span> <span class="k">in</span> s)</pre><div class="out"><span class="lbl">prints</span><pre>1 True</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::optional&lt;<span class="k">int</span>&gt; find(<span class="k">const</span> <span class="k">std</span>::vector&lt;<span class="k">int</span>&gt; &amp;xs, <span class="k">int</span> v);
+<span class="k">if</span> (o) *o;
+find(xs, <span class="n">9</span>).value_or(-<span class="n">1</span>);</pre><div class="m"><pre class="code mojo"><span class="k">def</span> find(xs: <span class="t">List</span>[<span class="t">Int</span>], v: <span class="t">Int</span>) -&gt; <span class="t">Optional</span>[<span class="t">Int</span>]:   <span class="c"># std::optional&lt;int&gt;</span>
+    <span class="k">for</span> i <span class="k">in</span> range(len(xs)):
+        <span class="k">if</span> xs[i] == v:
+            <span class="k">return</span> i
+    <span class="k">return</span> <span class="k">None</span>                                     <span class="c"># std::nullopt</span>
+
+<span class="k">var</span> o = find(xs, <span class="n">5</span>)
+<span class="k">if</span> o:                               <span class="c"># has_value()</span>
+    print(o.value())                <span class="c"># *o</span>
+print(find(xs, <span class="n">9</span>).or_else(-<span class="n">1</span>))      <span class="c"># value_or(-1)</span></pre><div class="out"><span class="lbl">prints</span><pre>1
+-1</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::pair&lt;<span class="k">int</span>, <span class="k">double</span>&gt; pair() { <span class="k">return</span> {<span class="n">1</span>, <span class="n">2.5</span>}; }
+<span class="k">std</span>::get&lt;<span class="n">0</span>&gt;(t); t.second;
+<span class="k">auto</span> [a, b] = pair();</pre><div class="m"><pre class="code mojo"><span class="k">def</span> pair() -&gt; <span class="t">Tuple</span>[<span class="t">Int</span>, <span class="t">Float64</span>]:      <span class="c"># std::pair&lt;int, double&gt;</span>
+    <span class="k">return</span> (<span class="n">1</span>, <span class="n">2.5</span>)
+
+<span class="k">var</span> t = pair()
+print(t[<span class="n">0</span>], t[<span class="n">1</span>])                   <span class="c"># std::get&lt;0&gt;(t), t.second</span>
+<span class="k">var</span> a, b = pair()                   <span class="c"># auto [a, b] = pair();</span>
+print(a, b)</pre><div class="out"><span class="lbl">prints</span><pre>1 2.5
+1 2.5</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::string s = <span class="s">&quot;héllo&quot;</span>;
+s.size();           <span class="c">// 6 bytes</span>
+s.find(<span class="s">&quot;l&quot;</span>); s.find(<span class="s">&quot;z&quot;</span>);   <span class="c">// npos</span>
+s.substr(<span class="n">0</span>, <span class="n">3</span>);
+<span class="k">std</span>::stod(<span class="s">&quot;1.5&quot;</span>); <span class="k">std</span>::stoi(<span class="s">&quot;12&quot;</span>);
+s + <span class="s">&quot;!&quot;</span>; t += <span class="k">std</span>::to_string(<span class="n">42</span>);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.collections.string <span class="k">import</span> atof, atol
+<span class="k">var</span> s = <span class="t">String</span>(<span class="s">&quot;héllo&quot;</span>)
+print(s.byte_length(), len(s.codepoints()))  <span class="c"># size(), code points</span>
+print(s.find(<span class="s">&quot;l&quot;</span>), s.find(<span class="s">&quot;z&quot;</span>))   <span class="c"># -1, not npos</span>
+print(s[byte=<span class="n">0</span>:<span class="n">3</span>], s.startswith(<span class="s">&quot;hé&quot;</span>))  <span class="c"># substr(0, 3)</span>
+print(atof(<span class="s">&quot;1.5&quot;</span>), atol(<span class="s">&quot;12&quot;</span>), <span class="t">Float64</span>(<span class="s">&quot;2.5&quot;</span>), <span class="t">Int</span>(<span class="s">&quot;13&quot;</span>))  <span class="c"># stod, stoi</span>
+<span class="k">var</span> t = s + <span class="s">&quot;!&quot;</span>
+t += <span class="t">String</span>(<span class="n">42</span>)                   <span class="c"># std::to_string(42)</span>
+print(t, s == <span class="s">&quot;héllo&quot;</span>)</pre><div class="out"><span class="lbl">prints</span><pre>6 5
+3 -1
+hé True
+1.5 12 2.5 13
+héllo!42 True</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::string s = <span class="s">&quot;AZ&quot;</span>;
+(<span class="k">unsigned</span> <span class="k">char</span>)s[<span class="n">0</span>]; s.size(); <span class="k">std</span>::string(<span class="n">1</span>, s[<span class="n">1</span>]);</pre><div class="m"><pre class="code mojo"><span class="k">var</span> s = <span class="t">String</span>(<span class="s">&quot;AZ&quot;</span>)
+<span class="k">var</span> b = s.as_bytes()      <span class="c"># s[i] as unsigned char</span>
+print(b[<span class="n">0</span>], len(b), chr(<span class="t">Int</span>(b[<span class="n">1</span>])))</pre><div class="out"><span class="lbl">prints</span><pre>65 2 Z</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">for</span> (<span class="k">auto</span> &amp;c : s) c = <span class="k">std</span>::toupper(c);
+<span class="c">// &quot;STRAßE é&quot;: bytes &gt;= 0x80 unchanged</span></pre><div class="m"><pre class="code mojo">print(<span class="t">String</span>(<span class="s">&quot;straße é&quot;</span>).upper())   <span class="c"># full Unicode case mapping</span></pre><div class="out"><span class="lbl">prints</span><pre>STRASSE É</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::to_string(<span class="n">0.1</span>);   <span class="c">// &quot;0.100000&quot;</span>
+<span class="k">std</span>::to_string(<span class="n">100.0</span>); <span class="c">// &quot;100.000000&quot; </span></pre><div class="m"><pre class="code mojo">print(<span class="t">String</span>(<span class="n">0.1</span>), <span class="t">String</span>(<span class="n">100.0</span>), <span class="t">String</span>(<span class="n">1e23</span>))   <span class="c"># shortest round-trip</span></pre><div class="out"><span class="lbl">prints</span><pre>0.1 100.0 1e+23</pre></div></div></div></div><aside class="traps"><h3>Traps</h3><ul><li>No negative indexing: <code>v[-1]</code> fails at compile time (<q>negative indexing is not supported, use e.g. <code>x[len(x) - 1]</code></q>).</li><li><code>var w = v</code> on a <code>List</code> is refused; write <code>.copy()</code> (C++ copy) or <code>^</code> (C++ move).</li><li><code>d[k]</code> raises on a missing key instead of inserting; <code>Dict</code> iterates in insertion order, <code>std::map</code> in key order: sort the keys when the output order matters.</li><li><code>len(s)</code> and <code>s[i]</code> on a <code>String</code> are refused: use <code>s.byte_length()</code>, <code>s[byte=i]</code>, <code>s.as_bytes()</code>. <code>find</code> returns -1.</li><li><code>upper()</code> maps full Unicode (ß to SS, é to É) where <code>toupper</code> on bytes changes ASCII only; Mojo's case tables also differ from the JDK's on 90 code points.</li></ul></aside></section><section id="maths"><h2>Maths and libm</h2><p class="intro">In 1.2 every standard module is under <code>std.</code>: <code>from std.math import ...</code>, not <code>from math import ...</code>.</p><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp">#include &lt;cmath&gt;
+<span class="k">std</span>::sqrt(x); <span class="k">std</span>::floor(-<span class="n">2.7</span>); <span class="k">std</span>::ceil(-<span class="n">2.7</span>);
+<span class="k">std</span>::trunc(-<span class="n">2.7</span>); <span class="k">std</span>::atan2(<span class="n">1.0</span>, <span class="n">1.0</span>) * <span class="n">4</span> == M_PI;
+<span class="k">std</span>::abs(-<span class="n">3</span>); <span class="k">std</span>::fabs(-<span class="n">2.5</span>);
+<span class="k">std</span>::isnan(<span class="k">std</span>::log(-<span class="n">1.0</span>));</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.math <span class="k">import</span> sqrt, exp, log, sin, cos, atan2, floor, ceil, trunc, pi, isnan
+
+<span class="k">var</span> x = <span class="n">2.0</span>
+print(sqrt(x), floor(-<span class="n">2.7</span>), ceil(-<span class="n">2.7</span>), trunc(-<span class="n">2.7</span>), atan2(<span class="n">1.0</span>, <span class="n">1.0</span>) * <span class="n">4.0</span> == pi)
+print(abs(-<span class="n">3</span>), abs(-<span class="n">2.5</span>), isnan(log(-<span class="n">1.0</span>)))   <span class="c"># std::abs, fabs</span></pre><div class="out"><span class="lbl">prints</span><pre>1.4142135623730951 -3.0 -2.0 -2.0 True
+3 2.5 True</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::round(<span class="n">2.5</span>);    <span class="c">// 3</span>
+<span class="k">std</span>::round(-<span class="n">0.5</span>);   <span class="c">// -1</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.ffi <span class="k">import</span> external_call
+<span class="k">var</span> x = <span class="n">2.5</span>
+print(round(x), round(-<span class="n">0.5</span>))                 <span class="c"># ties to even</span>
+print(external_call[<span class="s">&quot;round&quot;</span>, <span class="t">Float64</span>](x))    <span class="c"># std::round: away from 0</span></pre><div class="out"><span class="lbl">prints</span><pre>2.0 -0.0
+3.0</pre></div><p class="note"><code>round</code> rounds ties to even.</p></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::fmod(-<span class="n">7.5</span>, <span class="n">2.0</span>);   <span class="c">// -1.5</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.ffi <span class="k">import</span> external_call
+<span class="k">var</span> a = -<span class="n">7.5</span>
+<span class="k">var</span> b = <span class="n">2.0</span>
+print(a % b)                                  <span class="c"># floored</span>
+print(external_call[<span class="s">&quot;fmod&quot;</span>, <span class="t">Float64</span>](a, b))   <span class="c"># std::fmod</span></pre><div class="out"><span class="lbl">prints</span><pre>0.5
+-1.5</pre></div><p class="note">Float <code>%</code> floors, like Python.</p></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::pow(x, <span class="n">0.5</span>);   <span class="c">// x = 2: 1.4142135623730951</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.sys <span class="k">import</span> argv
+<span class="k">from</span> std.ffi <span class="k">import</span> external_call
+<span class="k">from</span> std.math <span class="k">import</span> sqrt
+<span class="k">var</span> x = <span class="n">2.0</span> * <span class="t">Float64</span>(len(argv()))            <span class="c"># 2.0, not constant-folded</span>
+print(x ** <span class="n">0.5</span>)                               <span class="c"># not std::pow</span>
+print(sqrt(x), external_call[<span class="s">&quot;pow&quot;</span>, <span class="t">Float64</span>](x, <span class="n">0.5</span>))</pre><div class="out"><span class="lbl">prints</span><pre>1.4142135623734946
+1.4142135623730951 1.4142135623730951</pre></div><p class="note"><code>x ** 0.5</code> is wrong in the 13th digit here.</p></div></div><div class="row"><pre class="code cpp"><span class="c">// q = NaN</span>
+<span class="k">std</span>::min(<span class="n">1.0</span>, q);   <span class="c">// 1.0  (q &lt; 1.0 is false)</span>
+<span class="k">std</span>::min(q, <span class="n">1.0</span>);   <span class="c">// NaN  (1.0 &lt; q is false)</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.math <span class="k">import</span> nan
+<span class="k">var</span> q = nan[<span class="t">DType</span>.float64]()
+<span class="k">var</span> one = <span class="n">1.0</span>
+<span class="k">var</span> m1 = min(one, q)
+<span class="k">var</span> m2 = min(q, one)
+print(m1, m2)                     <span class="c"># Mojo min drops the NaN</span>
+<span class="k">var</span> s1 = q <span class="k">if</span> q &lt; one <span class="k">else</span> one    <span class="c"># std::min(one, q): b &lt; a ? b : a</span>
+<span class="k">var</span> s2 = one <span class="k">if</span> one &lt; q <span class="k">else</span> q    <span class="c"># std::min(q, one)</span>
+print(s1, s2)</pre><div class="out"><span class="lbl">prints</span><pre>1.0 1.0
+1.0 nan</pre></div><p class="note">Builtin <code>min</code>/<code>max</code> drop a NaN on either side.</p></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::exp(x);   <span class="c">// glibc, as g++ links it</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.math <span class="k">import</span> exp, log, sin, cos, tan, sqrt
+<span class="k">from</span> std.ffi <span class="k">import</span> external_call
+<span class="k">for</span> i <span class="k">in</span> range(n):          <span class="c"># x in [0.01, 73.1]</span>
+    <span class="k">var</span> x = <span class="t">Float64</span>(i) * <span class="n">0.000731</span> + <span class="n">0.01</span>
+    <span class="k">if</span> exp(x) != external_call[<span class="s">&quot;exp&quot;</span>, <span class="t">Float64</span>](x):
+        n_exp += <span class="n">1</span></pre><div class="out"><span class="lbl">prints</span><pre>exp 99586 log 3639 tan 5397 sin 0 cos 0 sqrt 0 of 100000</pre></div><p class="note">Counts of x where <code>std.math</code> and glibc differ, of 100,000 points.</p></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::cbrt(x);   <span class="c">// x = 27</span>
+<span class="k">std</span>::exp(<span class="n">1.0</span>);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.ffi <span class="k">import</span> external_call
+<span class="k">var</span> c = external_call[<span class="s">&quot;cbrt&quot;</span>, <span class="t">Float64</span>](x)   <span class="c"># glibc&#x27;s cbrt, as g++ calls it</span>
+<span class="k">var</span> e = external_call[<span class="s">&quot;exp&quot;</span>, <span class="t">Float64</span>](<span class="n">1.0</span>)</pre><p class="note">glibc's <code>cbrt(27)</code> is 3.0000000000000004 from C too (checked with gcc 13.3, glibc 2.39).</p></div></div></div><aside class="traps"><h3>Traps</h3><ul><li>Without <code>std.</code>: <q>unable to locate module 'math'</q>. There is no <code>sign</code> (<q>package 'math' does not contain 'sign'</q>).</li><li><code>std.math</code> is not glibc: <code>exp</code> differed from glibc on 99,586 of 100,000 points, <code>log</code> on 3,639, <code>tan</code> on 5,397 (<code>sin</code>, <code>cos</code>, <code>sqrt</code>: 0). For bit-exact ports call libm with <code>external_call</code>.</li><li>Write C++ <code>min</code>/<code>max</code> as conditional expressions in C++ operand order. <code>std::min(a, b)</code> is <code>b if b &lt; a else a</code>; ObjexxFCL <code>min</code> is <code>a if a &lt; b else b</code>.</li></ul></aside></section><section id="fp"><h2>Floating-point exactness</h2><p class="intro">Bit-exact ports fail on these first. The compiler gives no warning for any of them.</p><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="n">0.1</span> + <span class="n">0.2</span>;   <span class="c">// 0.30000000000000004</span></pre><div class="m"><pre class="code mojo">print(<span class="n">0.1</span> + <span class="n">0.2</span>)                      <span class="c"># folded exactly, then rounded</span>
+print(<span class="t">Float64</span>(<span class="n">0.1</span>) + <span class="t">Float64</span>(<span class="n">0.2</span>))    <span class="c"># as C++ does it</span></pre><div class="out"><span class="lbl">prints</span><pre>0.3
+0.30000000000000004</pre></div><p class="note">Literals fold exactly; <code>Float64(...)</code> rounds each one first.</p></div></div><div class="row"><pre class="code cpp">a * b + c;   <span class="c">// a = 0.1, b = 10, c = -1</span>
+<span class="c">// g++ -O1 x86-64: 0</span></pre><div class="m"><pre class="code mojo">print(a * b + c)        <span class="c"># a = 0.1, b = 10, c = -1</span></pre><div class="out"><span class="lbl">prints</span><pre>5.551115123125783e-17</pre></div><p class="note">Default <code>mojo build</code>: fused into an FMA.</p></div></div><div class="row"><pre class="code cpp"><span class="c">// g++ -ffp-contract=off: 0</span></pre><div class="m"><pre class="code mojo">print(a * b + c)        <span class="c"># a = 0.1, b = 10, c = -1</span></pre><div class="out"><span class="lbl">prints</span><pre>0.0</pre></div><p class="note"><code>mojo build --fp-mode contract=off</code>.</p></div></div><div class="row"><pre class="code cpp"><span class="k">float</span> f = <span class="n">1.1f</span>; <span class="k">double</span> d = <span class="n">2.0</span>;
+f * d;          <span class="c">// f promoted to double</span>
+f * (<span class="k">float</span>)d;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> f: <span class="t">Float32</span> = <span class="n">1.1</span>
+<span class="k">var</span> d: <span class="t">Float64</span> = <span class="n">2.0</span>
+print(<span class="t">Float64</span>(f) * d)   <span class="c"># f * d (C++ promotes f)</span>
+print(f * <span class="t">Float32</span>(d))   <span class="c"># float arithmetic</span></pre><div class="out"><span class="lbl">prints</span><pre>2.200000047683716
+2.2</pre></div></div></div><div class="row"><pre class="code cpp">(<span class="k">long</span> <span class="k">long</span>)x; (<span class="k">int</span>)x;  <span class="c">// x = 1e300 at run time</span>
+<span class="c">// x86: LLONG_MIN, INT_MIN (UB)</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.sys <span class="k">import</span> argv
+<span class="k">var</span> x = <span class="t">Float64</span>(len(argv())) * <span class="n">1e300</span>   <span class="c"># runtime value</span>
+print(<span class="t">Int</span>(x), <span class="t">Int32</span>(x))</pre><div class="out"><span class="lbl">prints</span><pre>-9223372036854775808 -2147483648</pre></div></div></div><div class="row"><pre class="code cpp">(<span class="k">long</span> <span class="k">long</span>)<span class="n">1e300</span>;  <span class="c">// constant</span></pre><div class="m"><pre class="code mojo"><span class="k">var</span> x = <span class="n">1e300</span>                          <span class="c"># compile-time known</span>
+print(<span class="t">Int</span>(x), <span class="t">Int32</span>(x))</pre><div class="out"><span class="lbl">prints</span><pre>0 0</pre></div><p class="note">A folded conversion gives 0, not the run-time value.</p></div></div><div class="row"><pre class="code cpp"><span class="k">std</span>::cout &lt;&lt; <span class="n">100.0</span> &lt;&lt; <span class="s">&#x27; &#x27;</span> &lt;&lt; <span class="n">1e16</span> &lt;&lt; <span class="s">&#x27; &#x27;</span> &lt;&lt; <span class="n">1e23</span>;
+<span class="c">// 100 1e+16 1e+23</span>
+<span class="k">std</span>::cout &lt;&lt; <span class="n">1</span>, <span class="k">std</span>::cout &lt;&lt; <span class="s">&quot;, &quot;</span> &lt;&lt; <span class="n">2</span>;</pre><div class="m"><pre class="code mojo">print(<span class="n">100.0</span>, <span class="n">1e16</span>, <span class="n">1e23</span>, <span class="n">1.0</span> / <span class="n">3.0</span>)
+print(<span class="n">1</span>, <span class="n">2</span>, sep=<span class="s">&quot;, &quot;</span>)</pre><div class="out"><span class="lbl">prints</span><pre>100.0 1e+16 1e+23 0.3333333333333333
+1, 2</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">double</span> z = -<span class="n">0.0</span>;
+z; <span class="k">std</span>::abs(z); z == <span class="n">0.0</span>;</pre><div class="m"><pre class="code mojo"><span class="k">var</span> z = -<span class="n">0.0</span>
+print(z, abs(z), z == <span class="n">0.0</span>)</pre><div class="out"><span class="lbl">prints</span><pre>-0.0 0.0 True</pre></div></div></div></div><aside class="traps"><h3>Traps</h3><ul><li><code>mojo build</code> contracts <code>a * b + c</code> into fused multiply-adds by default; g++ 13 at <code>-O1</code> on x86-64 does not. Build ports with <code>--fp-mode contract=off</code> and record the C++ with the flags the real build uses (<code>-ffp-contract=off</code>).</li><li>Mixed <code>Float32</code>/<code>Float64</code> arithmetic is an error (<q>cannot be converted from 'Float64' to 'Float32'</q>): cast where C++ promotes.</li><li><code>print</code> and <code>String(Float64)</code> give the shortest round-trip digits; <code>cout</code> gives 6 significant digits. Compare outputs as numbers. <code>String(Float64)</code> also hung on wasm32 and picked other digits than V8.</li><li>Out-of-range float to int: at run time <code>Int(x)</code> gives x86's <code>0x8000...</code> as C++ does, but a constant-folded conversion gave 0.</li></ul></aside></section><section id="errors"><h2>Error handling</h2><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">try</span> { check(-<span class="n">1.0</span>); }
+<span class="k">catch</span> (<span class="k">const</span> <span class="k">std</span>::exception &amp;e) {
+  <span class="k">std</span>::cout &lt;&lt; <span class="s">&quot;caught &quot;</span> &lt;&lt; e.what();
+}
+<span class="c">// cleanup: RAII or a scope guard</span></pre><div class="m"><pre class="code mojo"><span class="k">try</span>:
+    _ = check(-<span class="n">1.0</span>)
+<span class="k">except</span> e:               <span class="c"># catch (const std::exception &amp;e)</span>
+    print(<span class="s">&quot;caught&quot;</span>, e)
+<span class="k">finally</span>:
+    print(<span class="s">&quot;cleanup&quot;</span>)</pre><div class="out"><span class="lbl">prints</span><pre>caught negative: -1.0
+cleanup</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">throw</span> no_method(name);</pre><div class="m"><pre class="code mojo"><span class="k">def</span> f(name: <span class="t">String</span>) <span class="k">raises</span>:
+    <span class="k">var</span> e = no_method(name)     <span class="c"># throw no_method(name);</span>
+    <span class="k">raise</span> e^</pre></div></div></div><aside class="traps"><h3>Traps</h3><ul><li>There is one <code>Error</code> type: no catch by exception type. Branch on the message, or return a <code>Variant</code>/<code>Optional</code>.</li><li><code>raise f(...)</code> failed in mojo-anything's generated code (<q>aliasing values passed mutably to '__error__'</q>); the simple case here compiled, but binding first always works.</li><li><code>o[]</code> on an <code>Optional</code> may raise, so it fails in a non-raising <code>def</code>: use <code>o.value()</code> after <code>if o:</code>.</li></ul></aside></section><section id="generics"><h2>Generics, templates and comptime</h2><p class="intro">Compile-time parameters go in <code>[...]</code>, run-time arguments in <code>(...)</code>.</p><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">template</span> &lt;<span class="k">class</span> T&gt; T twice(T x) {
+  <span class="k">if</span> <span class="k">constexpr</span> (<span class="k">std</span>::is_floating_point_v&lt;T&gt;)
+    <span class="k">return</span> x * <span class="n">2</span>;
+  <span class="k">else</span> <span class="k">return</span> x + x;
+}</pre><div class="m"><pre class="code mojo"><span class="k">def</span> twice[dt: <span class="t">DType</span>](x: <span class="t">Scalar</span>[dt]) -&gt; <span class="t">Scalar</span>[dt]:   <span class="c"># template&lt;class T&gt;</span>
+    <span class="k">comptime</span> <span class="k">if</span> dt.is_floating_point():               <span class="c"># if constexpr</span>
+        <span class="k">return</span> x * <span class="n">2</span>
+    <span class="k">else</span>:
+        <span class="k">return</span> x + x
+
+print(twice(<span class="t">Float32</span>(<span class="n">1.5</span>)), twice(<span class="t">Int32</span>(<span class="n">4</span>)))</pre><div class="out"><span class="lbl">prints</span><pre>3.0 8</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">template</span> &lt;<span class="k">int</span> N&gt; <span class="k">struct</span> Vec {
+  <span class="k">std</span>::vector&lt;<span class="k">double</span>&gt; data = <span class="k">std</span>::vector&lt;<span class="k">double</span>&gt;(N);
+  <span class="k">int</span> size() <span class="k">const</span> { <span class="k">return</span> N; }
+};</pre><div class="m"><pre class="code mojo"><span class="k">struct</span> <span class="t">Vec</span>[<span class="t">N</span>: <span class="t">Int</span>](<span class="t">Movable</span>):            <span class="c"># template&lt;int N&gt;</span>
+    <span class="k">var</span> data: <span class="t">List</span>[<span class="t">Float64</span>]
+    <span class="k">def</span> __init__(<span class="k">out</span> self):
+        self.data = <span class="t">List</span>[<span class="t">Float64</span>](length=<span class="k">Self</span>.<span class="t">N</span>, fill=<span class="n">0.0</span>)
+    <span class="k">def</span> size(self) -&gt; <span class="t">Int</span>:
+        <span class="k">return</span> <span class="k">Self</span>.<span class="t">N</span>                   <span class="c"># parameters via Self.</span></pre></div></div><div class="row"><pre class="code cpp"><span class="k">template</span> &lt;<span class="k">class</span> T&gt; <span class="k">struct</span> Box {
+  <span class="k">std</span>::vector&lt;T&gt; items;
+  <span class="k">void</span> push(T x) { items.push_back(<span class="k">std</span>::move(x)); }
+};</pre><div class="m"><pre class="code mojo"><span class="k">struct</span> <span class="t">Box</span>[<span class="t">T</span>: <span class="t">Copyable</span> &amp; <span class="t">Deinitable</span>](<span class="t">Movable</span>):   <span class="c"># template&lt;class T&gt;</span>
+    <span class="k">var</span> items: <span class="t">List</span>[<span class="k">Self</span>.<span class="t">T</span>]
+    <span class="k">def</span> __init__(<span class="k">out</span> self):
+        self.items = <span class="t">List</span>[<span class="k">Self</span>.<span class="t">T</span>]()
+    <span class="k">def</span> push(<span class="k">mut</span> self, <span class="k">var</span> x: <span class="k">Self</span>.<span class="t">T</span>):
+        self.items.append(x^)</pre></div></div><div class="row"><pre class="code cpp"><span class="k">template</span> &lt;<span class="k">int</span> N&gt; <span class="k">int</span> f() {
+  static_assert(N &gt; <span class="n">0</span>, <span class="s">&quot;N must be positive&quot;</span>);
+  <span class="k">return</span> N;
+}</pre><div class="m"><pre class="code mojo"><span class="k">def</span> f[<span class="t">N</span>: <span class="t">Int</span>]() -&gt; <span class="t">Int</span>:
+    <span class="k">comptime</span> <span class="k">assert</span> <span class="t">N</span> &gt; <span class="n">0</span>, <span class="s">&quot;N must be positive&quot;</span>   <span class="c"># static_assert</span>
+    <span class="k">return</span> <span class="t">N</span></pre></div></div><div class="row"><pre class="code cpp"><span class="k">using</span> Real = <span class="k">double</span>;
+<span class="k">template</span> &lt;<span class="k">class</span> T&gt; <span class="k">bool</span> is_double()
+{ <span class="k">return</span> <span class="k">std</span>::is_same_v&lt;T, <span class="k">double</span>&gt;; }</pre><div class="m"><pre class="code mojo"><span class="k">comptime</span> <span class="t">Real</span> = <span class="t">Float64</span>                 <span class="c"># using Real = double;</span>
+
+<span class="k">def</span> is_double[<span class="t">T</span>: <span class="t">AnyType</span>]() -&gt; <span class="t">Bool</span>:
+    <span class="k">return</span> <span class="t">T</span> == <span class="t">Float64</span>                 <span class="c"># std::is_same_v&lt;T, double&gt;</span></pre></div></div><div class="row"><pre class="code cpp"><span class="k">constexpr</span> <span class="k">int</span> fact(<span class="k">int</span> n) { ... }
+<span class="k">constexpr</span> <span class="k">int</span> F5 = fact(<span class="n">5</span>);</pre><div class="m"><pre class="code mojo"><span class="k">def</span> fact(n: <span class="t">Int</span>) -&gt; <span class="t">Int</span>:
+    <span class="k">var</span> r = <span class="n">1</span>
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="n">2</span>, n + <span class="n">1</span>):
+        r *= i
+    <span class="k">return</span> r
+
+<span class="k">comptime</span> <span class="t">F5</span> = fact(<span class="n">5</span>)       <span class="c"># constexpr int F5 = fact(5);</span></pre></div></div></div><aside class="traps"><h3>Traps</h3><ul><li>Inside a struct, parameters are <code>Self.T</code>, <code>Self.N</code>.</li><li>A generic struct holding <code>List[T]</code> needs <code>T: Copyable &amp; Deinitable</code>; with <code>Copyable &amp; Movable</code> alone: <q>field 'items' has non-'Deinitable' type 'List[T]'</q>.</li><li><code>constrained[...]()</code> is gone (<q>use of unknown declaration 'constrained'</q>): use <code>comptime assert</code>.</li></ul></aside></section><section id="ffi"><h2>C interop</h2><p class="intro"><code>from std.ffi import external_call</code>: the symbol is resolved at link time against libc and libm.</p><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp"><span class="k">extern</span> <span class="s">&quot;C&quot;</span> <span class="k">double</span> cbrt(<span class="k">double</span>);
+cbrt(<span class="n">8.0</span>);
+strlen(s.c_str());</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.ffi <span class="k">import</span> external_call
+<span class="k">var</span> c = external_call[<span class="s">&quot;cbrt&quot;</span>, <span class="t">Float64</span>](<span class="n">8.0</span>)        <span class="c"># extern &quot;C&quot; double cbrt(double)</span>
+<span class="k">var</span> s = <span class="t">String</span>(<span class="s">&quot;hello&quot;</span>)
+<span class="k">var</span> n = external_call[<span class="s">&quot;strlen&quot;</span>, <span class="t">Int</span>](s.as_c_string_span().ptr())   <span class="c"># strlen(s.c_str())</span>
+print(c, n)</pre><div class="out"><span class="lbl">prints</span><pre>2.0 5</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">int</span> e;
+<span class="k">double</span> m = frexp(<span class="n">8.0</span>, &amp;e);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.ffi <span class="k">import</span> external_call
+<span class="k">var</span> e: <span class="t">Int32</span> = <span class="n">0</span>
+<span class="k">var</span> m = external_call[<span class="s">&quot;frexp&quot;</span>, <span class="t">Float64</span>](<span class="n">8.0</span>, <span class="t">Pointer</span>(to=e))   <span class="c"># frexp(8.0, &amp;e)</span>
+print(m, e)</pre><div class="out"><span class="lbl">prints</span><pre>0.5 4</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">extern</span> <span class="s">&quot;C&quot;</span> <span class="k">int</span> add(<span class="k">int</span> a, <span class="k">int</span> b) { <span class="k">return</span> a + b; }
+<span class="c">// g++ -shared</span></pre><div class="m"><pre class="code mojo">@export
+<span class="k">def</span> add(a: <span class="t">Int32</span>, b: <span class="t">Int32</span>) <span class="k">abi</span>(<span class="s">&quot;C&quot;</span>) -&gt; <span class="t">Int32</span>:   <span class="c"># extern &quot;C&quot; int add(int, int)</span>
+    <span class="k">return</span> a + b</pre><p class="note"><code>mojo build --emit shared-lib</code>; <code>nm -D</code> lists <code>T add</code>.</p></div></div><div class="row"><pre class="code cpp"><span class="k">void</span> *h = dlopen(<span class="s">&quot;libm.so.6&quot;</span>, RTLD_NOW);
+<span class="k">auto</span> f = (<span class="k">double</span> (*)(<span class="k">double</span>))dlsym(h, <span class="s">&quot;floor&quot;</span>);
+f(<span class="n">2.7</span>);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.ffi <span class="k">import</span> <span class="t">OwnedDLHandle</span>
+<span class="k">var</span> h = <span class="t">OwnedDLHandle</span>(<span class="s">&quot;libm.so.6&quot;</span>)        <span class="c"># dlopen</span>
+<span class="k">var</span> r = h.call[<span class="s">&quot;floor&quot;</span>, <span class="t">Float64</span>](<span class="n">2.7</span>)     <span class="c"># dlsym + call</span>
+print(r)</pre><div class="out"><span class="lbl">prints</span><pre>2.0</pre></div></div></div><div class="row"><pre class="code cpp"><span class="k">const</span> <span class="k">char</span> *home = <span class="k">std</span>::getenv(<span class="s">&quot;HOME&quot;</span>);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> std.os <span class="k">import</span> getenv
+<span class="k">var</span> home = getenv(<span class="s">&quot;HOME&quot;</span>)        <span class="c"># std::getenv, &quot;&quot; if unset</span>
+print(home.byte_length() &gt; <span class="n">0</span>)</pre><div class="out"><span class="lbl">prints</span><pre>True</pre></div></div></div></div><aside class="traps"><h3>Traps</h3><ul><li><code>external_call</code> checks nothing against a header: give exact C types (<code>Int32</code> for <code>int</code>, <code>Float64</code> for <code>double</code>, <code>Int</code>/<code>UInt</code> for 64-bit <code>long</code>).</li><li><code>@export</code> without <code>abi("C")</code> only warns (<q>@export requires an explicit 'abi()' effect</q>).</li><li><code>as_c_string_slice()</code> and <code>.unsafe_ptr()</code> are deprecated: <code>as_c_string_span().ptr()</code>.</li><li>Plain <code>char</code> is unsigned on Linux arm, PowerPC, RISC-V and s390x: map it to <code>UInt8</code> there, <code>Int8</code> on x86.</li></ul></aside></section><section id="objexx"><h2>ObjexxFCL / EnergyPlus</h2><p class="intro">From the EnergyPlus port's ObjexxFCL glossary (<code>evolve/whole/glossary/objexx</code>), built with <code>-I</code> on that folder.</p><div class="rows"><div class="hdr"><span>C++</span><span>Mojo 1.2</span></div><div class="row"><pre class="code cpp">Array1D_double a(<span class="n">3</span>, <span class="n">0.0</span>);   <span class="c">// indices 1..3</span>
+a(<span class="n">1</span>) = <span class="n">2.5</span>;
+a[<span class="n">2</span>] = <span class="n">7.0</span>;                 <span class="c">// linear, 0-based</span></pre><div class="m"><pre class="code mojo"><span class="k">from</span> objexx.<span class="t">IndexRange</span> <span class="k">import</span> <span class="t">IndexRange</span>
+<span class="k">from</span> objexx.<span class="t">Array1D</span> <span class="k">import</span> <span class="t">Array1D_double</span>
+<span class="k">var</span> a = <span class="t">Array1D_double</span>(<span class="t">IndexRange</span>(<span class="n">1</span>, <span class="n">3</span>), <span class="n">0.0</span>)   <span class="c"># Array1D_double a(3, 0.0);</span>
+a[<span class="n">1</span>] = <span class="n">2.5</span>                                      <span class="c"># a(1) = 2.5;</span>
+a[linear=<span class="n">2</span>] = <span class="n">7.0</span>                               <span class="c"># a[2] = 7.0 (0-based)</span>
+print(a[<span class="n">1</span>], a[<span class="n">3</span>], a.size())</pre><div class="out"><span class="lbl">prints</span><pre>2.5 7.0 3</pre></div></div></div><div class="row"><pre class="code cpp">min(<span class="n">1.0</span>, q); min(q, <span class="n">1.0</span>); max(<span class="n">1.0</span>, q);  <span class="c">// q = NaN</span>
+nint(<span class="n">2.5</span>); nint(-<span class="n">2.5</span>);</pre><div class="m"><pre class="code mojo"><span class="k">from</span> objexx.<span class="t">Fmath</span> <span class="k">import</span> min_, max_, nint
+<span class="k">from</span> std.math <span class="k">import</span> nan
+<span class="k">var</span> q = nan[<span class="t">DType</span>.float64]()
+print(min_(<span class="n">1.0</span>, q), min_(q, <span class="n">1.0</span>), max_(<span class="n">1.0</span>, q))   <span class="c"># min(1.0, q) ...</span>
+print(nint(<span class="n">2.5</span>), nint(-<span class="n">2.5</span>))                      <span class="c"># nint(2.5)</span></pre><div class="out"><span class="lbl">prints</span><pre>nan 1.0 1.0
+3 -3</pre></div><p class="note">Names that clash with Mojo built-ins take <code>_</code>: <code>min_</code>, <code>max_</code>, <code>abs_</code>.</p></div></div><div class="row"><pre class="code cpp">min(a, b);   <span class="c">// a &lt; b ? a : b</span>
+max(a, b);   <span class="c">// a &lt; b ? b : a</span></pre><div class="m"><pre class="code mojo"><span class="k">var</span> lo = a <span class="k">if</span> a &lt; b <span class="k">else</span> b      <span class="c"># min(a, b): a &lt; b ? a : b</span>
+<span class="k">var</span> hi = b <span class="k">if</span> a &lt; b <span class="k">else</span> a      <span class="c"># max(a, b): a &lt; b ? b : a</span></pre><p class="note">Inline form, operands in the C++ order, so a NaN picks the same side.</p></div></div></div><aside class="traps"><h3>Traps</h3><ul><li><code>a = b</code> on an ObjexxFCL array is <code>a.__assign__(b)</code>: Mojo's <code>=</code> rebinds.</li><li>Array element types need <code>ElementType</code> (<code>Copyable &amp; Defaultable &amp; Deinitable</code>).</li><li>Write float literals as <code>Float64(0.1)</code> so each one rounds as C++ rounds it.</li></ul></aside></section><section id="stale" class="wide"><h2>Rejected or deprecated in 1.2</h2><p class="intro">Each line was compiled in a minimal program with Mojo 1.2.0; the message is the compiler's. The first two are entries of the Mojo 1.0 cheat sheet.</p><table><thead><tr><th>Written</th><th>Mojo 1.2 says</th><th>Write instead</th></tr></thead><tbody><tr><td><pre class="code mojo">x = <span class="n">3</span></pre></td><td><span class="badge err">error</span> implicit declaration of &#x27;x&#x27; is not allowed; add &#x27;var&#x27; to declare a new name</td><td><code>var x = 3</code> (1.0 sheet: <q>or <code>x = 3</code> on its first use</q>)</td></tr><tr><td><pre class="code mojo"><span class="k">var</span> p = <span class="t">UnsafePointer</span>[<span class="t">Float64</span>, <span class="t">MutAnyOrigin</span>](unsafe_from_address=addr)</pre></td><td><span class="badge warn">deprecated</span> &#x27;UnsafePointer&#x27; is deprecated, use &#x27;Pointer&#x27; instead</td><td><code>Pointer[Float64, MutAnyOrigin](unsafe_from_address=addr)</code> (1.0 sheet entry)</td></tr><tr><td><pre class="code mojo"><span class="k">from</span> math <span class="k">import</span> sqrt</pre></td><td><span class="badge err">error</span> unable to locate module &#x27;math&#x27;</td><td><code>from std.math import sqrt</code></td></tr><tr><td><pre class="code mojo">fn f() -&gt; <span class="t">Int</span>:</pre></td><td><span class="badge err">error</span> &#x27;fn&#x27; has been removed; use &#x27;def&#x27; instead</td><td><code>def f() -&gt; Int:</code></td></tr><tr><td><pre class="code mojo"><span class="k">def</span> f(read x: <span class="t">Int</span>) -&gt; <span class="t">Int</span>:</pre></td><td><span class="badge err">error</span> &#x27;read&#x27; was removed; use &#x27;imm&#x27;</td><td><code>imm x: Int</code>, or nothing</td></tr><tr><td><pre class="code mojo"><span class="k">def</span> take(owned s: <span class="t">String</span>):</pre></td><td><span class="badge err">error</span> expected &#x27;)&#x27; in argument list</td><td><code>var s: String</code></td></tr><tr><td><pre class="code mojo"><span class="k">def</span> inc(inout x: <span class="t">Int</span>):</pre></td><td><span class="badge err">error</span> expected &#x27;)&#x27; in argument list</td><td><code>mut x: Int</code></td></tr><tr><td><pre class="code mojo">let x = <span class="n">3</span></pre></td><td><span class="badge err">error</span> use of unknown declaration &#x27;let&#x27;</td><td><code>var x = 3</code></td></tr><tr><td><pre class="code mojo">alias <span class="t">N</span> = <span class="n">3</span></pre></td><td><span class="badge err">error</span> expressions must not appear at file scope; move this into a function body</td><td><code>comptime N = 3</code></td></tr><tr><td><pre class="code mojo">@value</pre></td><td><span class="badge err">error</span> use of unknown declaration &#x27;value&#x27;</td><td><code>@fieldwise_init</code> plus traits</td></tr><tr><td><pre class="code mojo"><span class="k">var</span> a = <span class="t">InlineArray</span>[<span class="t">Float64</span>, <span class="n">3</span>](fill=<span class="n">0.0</span>)</pre></td><td><span class="badge err">error</span> use of unknown declaration &#x27;InlineArray&#x27;</td><td><code>Array[Float64, 3](fill=0.0)</code> from <code>std.collections</code></td></tr><tr><td><pre class="code mojo">constrained[<span class="t">N</span> &gt; <span class="n">0</span>, <span class="s">&quot;N must be positive&quot;</span>]()</pre></td><td><span class="badge err">error</span> use of unknown declaration &#x27;constrained&#x27;</td><td><code>comptime assert N &gt; 0, "..."</code></td></tr><tr><td><pre class="code mojo"><span class="k">var</span> p = <span class="t">UnsafePointer</span>[<span class="t">Float64</span>].alloc(<span class="n">4</span>)</pre></td><td><span class="badge err">error</span> &#x27;Pointer[Float64, _]&#x27; value has no attribute &#x27;alloc&#x27;</td><td><code>alloc(Layout[Float64](count=4))</code> then <code>dealloc(a^)</code></td></tr><tr><td><pre class="code mojo">p[<span class="n">0</span>] = <span class="n">1.0</span></pre></td><td><span class="badge warn">deprecated</span> positional `__getitem__` is deprecated, use `unsafe_offset=` instead</td><td><code>p[unsafe_offset=0] = 1.0</code></td></tr><tr><td><pre class="code mojo"><span class="k">def</span> __del__(<span class="k">deinit</span> self):</pre></td><td><span class="badge warn">deprecated</span> &#x27;__del__&#x27; is deprecated; use &#x27;__deinit__&#x27;</td><td><code>def __deinit__(deinit self):</code></td></tr><tr><td><pre class="code mojo"><span class="k">var</span> counter = <span class="n">0</span></pre></td><td><span class="badge err">error</span> global variables are not supported; move this into a function body or use &#x27;comptime&#x27; to declare a constant</td><td>a <code>comptime</code> constant or a state struct</td></tr><tr><td><pre class="code mojo">print(len(s))</pre></td><td><span class="badge err">error</span> `len(String/StringSlice)` is not supported because Mojo strings are UTF-8 encoded, so a single length is ambiguous: it could mean the number of UTF-8 bytes, the number...</td><td><code>s.byte_length()</code> or <code>len(s.codepoints())</code></td></tr><tr><td><pre class="code mojo">print(s[<span class="n">1</span>])</pre></td><td><span class="badge err">error</span> String does not support direct positional indexing like `s[i]` because Mojo strings are UTF-8 encoded, and the same position can mean three different things. Use one o...</td><td><code>s[byte=1]</code> or <code>s[codepoint=1]</code></td></tr><tr><td><pre class="code mojo">print(xs[-<span class="n">1</span>])</pre></td><td><span class="badge err">error</span> negative indexing is not supported, use e.g. `x[len(x) - 1]`</td><td><code>xs[len(xs) - 1]</code></td></tr><tr><td><pre class="code mojo"><span class="k">var</span> b = a</pre></td><td><span class="badge err">error</span> value of type &#x27;List[Int]&#x27; cannot be implicitly copied, it does not conform to &#x27;ImplicitlyCopyable&#x27;</td><td><code>a.copy()</code> or <code>a^</code></td></tr><tr><td><pre class="code mojo">print(o[])</pre></td><td><span class="badge err">error</span> cannot call function that may raise in a context that cannot raise</td><td><code>o.value()</code></td></tr><tr><td><pre class="code mojo"><span class="k">def</span> apply(f: <span class="k">def</span>(<span class="t">Int</span>) -&gt; <span class="t">Int</span>, x: <span class="t">Int</span>) -&gt; <span class="t">Int</span>:</pre></td><td><span class="badge err">error</span> invalid call to &#x27;__call__&#x27;: value cannot be converted from type value &#x27;$0&#x27; to an instance of &#x27;$0&#x27;; did you mean to instantiate &#x27;$0&#x27;?</td><td><code>def(Int) thin -&gt; Int</code></td></tr><tr><td><pre class="code mojo"><span class="k">from</span> std.math <span class="k">import</span> sign</pre></td><td><span class="badge err">error</span> package &#x27;math&#x27; does not contain &#x27;sign&#x27;</td><td><code>copysign</code>, or <code>1 if x &gt;= 0 else -1</code></td></tr><tr><td><pre class="code mojo"><span class="k">var</span> r = <span class="t">Ref</span>(x)</pre></td><td><span class="badge err">error</span> use of unknown declaration &#x27;Ref&#x27;</td><td><code>ref r = x</code></td></tr><tr><td><pre class="code mojo">print(s.is_alpha_numeric())</pre></td><td><span class="badge err">error</span> &#x27;String&#x27; value has no attribute &#x27;is_alpha_numeric&#x27;</td><td>(not in 1.2; test bytes yourself)</td></tr><tr><td><pre class="code mojo"><span class="k">from</span> std.collections <span class="k">import</span> <span class="t">PriorityQueue</span></pre></td><td><span class="badge err">error</span> package &#x27;collections&#x27; does not contain &#x27;PriorityQueue&#x27;</td><td>(not in 1.2)</td></tr></tbody></table></section><section id="gotchas" class="wide"><h2>Gotchas</h2><aside class="traps"><ul><li>Build with the flags the port is checked with (<code>--Werror --fp-mode contract=off</code>). Under <code>--Werror</code>, the spurious <q>assignment ... was never used</q> warnings stop the build; three snippets here print one.</li><li><code>Variant</code> breaks on 32-bit targets (riscv32, i686, x32): its tag is laid out past its size. Probe <code>List[Variant]</code> growth before trusting a new target.</li><li>Table-driven functions (case mapping, character classes) come from Mojo's own tables. Check them on every code point against the original, not only on recorded cases.</li><li>EmberJson joins escaped surrogate pairs with <code>|</code> instead of <code>+</code>, so code points on planes 2, 4 ... 16 read wrong. Send pairs as UTF-8.</li><li>A port follows the compiler its recording came from: undefined behaviour (signed overflow, out-of-range casts) can differ between gcc and clang.</li><li>A front door or test that writes beside a library a process may have loaded must write a new file and rename it into place.</li></ul></aside><p class="intro">Sources: the Mojo 1.0 cheat sheet in this folder, mojo-anything <code>docs/pitfalls.md</code>, and the EnergyPlus port's <code>evolve/whole/idioms.md</code> and ObjexxFCL glossary. Snippets and results: <code>~/cheatsheet-check/</code> in WSL.</p></section>
+</main>
+<footer>Verified with Mojo 1.2.0 (2016d0cd) on 2026-12-01, 111 snippets compiled (85 built and run as shown, 26 rejected or deprecated as shown). Host: x86-64 Linux (WSL Ubuntu 24.04), glibc 2.39.</footer>
+</div>
+</body>
+</html>

@@ -6,6 +6,11 @@ Set MODEL env var for other models:
   MODEL=google/gemma-4-12b-it  python scripts/sft/train_gemma4_12b.py
   MODEL=Qwen/Qwen2.5-Coder-7B-Instruct  python scripts/sft/train_gemma4_12b.py
 
+Data (files in data/sft/cpp_mojo/, override with TRANSLATION= and ACQUISITION=):
+  train_translation_v2_mojo12.jsonl  translation pairs whose Mojo compiles with Mojo 1.2.0
+  mojo_acquisition_mojo12.json       Mojo examples that compile with Mojo 1.2.0
+Both are written by scripts/sft/verify_mojo_compile.py --keep (see data/sft/cpp_mojo/README.md).
+
 Requires CUDA PyTorch:
   pip install torch --index-url https://download.pytorch.org/whl/cu128
 """
@@ -31,10 +36,12 @@ DATA_DIR = REPO / "data" / "sft" / "cpp_mojo"
 
 MODEL_ID = os.environ.get("MODEL", "Qwen/Qwen2.5-Coder-3B-Instruct")
 model_short = MODEL_ID.split("/")[-1].replace(".", "-")
-OUTPUT_DIR = REPO / "saves" / model_short / "lora" / "cpp_mojo_v1"
+TRANSLATION = os.environ.get("TRANSLATION", "train_translation_v2_mojo12.jsonl")
+ACQUISITION = os.environ.get("ACQUISITION", "mojo_acquisition_mojo12.json")
+OUTPUT_DIR = REPO / "saves" / model_short / "lora" / os.environ.get("RUN_NAME", "cpp_mojo_mojo12_v1")
 
 needs_quant = "12b" in MODEL_ID.lower() or "7b" in MODEL_ID.lower()
-CUTOFF_LEN = 1024 if needs_quant else 1024
+CUTOFF_LEN = 2048  # longest mojo12 example is 1,598 Gemma 4 tokens; truncating would cut Mojo mid-block
 
 print(f"Model: {MODEL_ID}")
 print(f"Output: {OUTPUT_DIR}")
@@ -73,8 +80,9 @@ def load_translation(path: Path) -> list[dict]:
     return msgs
 
 print("Loading datasets...")
-acq = load_mojo_acquisition(DATA_DIR / "mojo_acquisition.json")
-tr = load_translation(DATA_DIR / "train_translation.jsonl")
+acq = load_mojo_acquisition(DATA_DIR / ACQUISITION)
+tr = load_translation(DATA_DIR / TRANSLATION)
+print(f"  {ACQUISITION}: {len(acq)}  {TRANSLATION}: {len(tr)}")
 rng = random.Random(42)
 all_examples = acq + tr; rng.shuffle(all_examples)
 print(f"  total: {len(all_examples)}")
@@ -82,7 +90,7 @@ dataset = Dataset.from_list(all_examples)
 
 kwargs = dict(
     device_map="auto",
-    torch_dtype=torch.bfloat16,
+    dtype=torch.bfloat16,
     trust_remote_code=True,
     low_cpu_mem_usage=True,
 )
@@ -117,7 +125,9 @@ if tokenizer.pad_token is None:
 
 lora_config = LoraConfig(
     r=LORA_R, lora_alpha=LORA_ALPHA, lora_dropout=LORA_DROPOUT,
-    target_modules="all-linear", task_type="CAUSAL_LM",
+    # language model only: "all-linear" would also adapt the vision and audio projections of multimodal models
+    target_modules=r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)" if "gemma-4" in MODEL_ID.lower() else "all-linear",
+    task_type="CAUSAL_LM",
 )
 
 args = SFTConfig(
@@ -128,15 +138,17 @@ args = SFTConfig(
     gradient_checkpointing=True,
     learning_rate=LR,
     lr_scheduler_type="cosine",
-    warmup_ratio=WARMUP_RATIO,
+    # transformers 5 dropped warmup_ratio; same 5% of optimiser steps
+    warmup_steps=max(1, round(WARMUP_RATIO * EPOCHS * -(-len(dataset) // (PER_DEVICE_BS * GRAD_ACCUM)))),
     bf16=True,
     logging_steps=5,
     save_strategy="epoch",
     save_total_limit=2,
     packing=False,
+    max_length=CUTOFF_LEN,
     report_to="tensorboard",
     optim="adamw_8bit",
-    dataset_num_proc=1,
+    dataset_num_proc=None,  # this datasets release starts a worker pool for num_proc=1, which fails on Windows
     dataloader_num_workers=0,
 )
 

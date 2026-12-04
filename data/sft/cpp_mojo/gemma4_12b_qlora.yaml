@@ -20,15 +20,15 @@ freeze_vision_tower: true
 freeze_multi_modal_projector: true
 
 ### dataset
-dataset_dir: /home/bart/.cline/worktrees/21960/transpilers/data/sft/cpp_mojo
-dataset: mojo_acquisition,cpp_mojo_translation
+dataset_dir: data/sft/cpp_mojo   # relative to the repo root; run llamafactory-cli from there
+dataset: mojo_acquisition_mojo12,cpp_mojo_translation_v2_mojo12   # rows that compile with Mojo 1.2.0
 template: gemma4
 cutoff_len: 1024          # tight to survive 12 GB with a 12B model + vision tower
 overwrite_cache: true
 preprocessing_num_workers: 8
 
 ### output
-output_dir: saves/gemma-4-12b-it/lora/cpp_mojo_qlora_v1
+output_dir: saves/gemma-4-12b-it/lora/cpp_mojo_mojo12_qlora_v1
 logging_steps: 5
 save_strategy: epoch
 plot_loss: true

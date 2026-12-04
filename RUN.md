@@ -10,14 +10,19 @@ from HuggingFace on first run) and the throwaway training checkpoints.
 |---|---|
 | `data/sft/cpp_mojo/adapter_15b_v2/` | **the model** — LoRA adapter (~70 MB), bilingual no-think (Py→Mojo 70%, C++ 72%) |
 | `data/sft/cpp_mojo/adapter_15b/`, `adapter_05b/` | earlier adapters |
-| `data/sft/cpp_mojo/train_translation.jsonl` | the training set (C++ + Python → Mojo, code-only) |
+| `data/sft/cpp_mojo/train_translation.jsonl` | the training set the shipped adapter used (C++ + Python → Mojo, code-only, Mojo 1.0.0b1) |
+| `data/sft/cpp_mojo/*_mojo12.*` | the rows that compile with Mojo 1.2.0 — train new models on these ([data README](data/sft/cpp_mojo/README.md)) |
+| `docs/cpp_to_mojo_1_2_cheatsheet.html` | C++ → Mojo 1.2.0 cheat sheet, every snippet compiled |
 | `data/sft/cpp_mojo/system.txt` | the lean system prompt |
 | `data/sft/diverse/verified.jsonl`, `py_verified.jsonl` | verified translation pairs |
 | `data/sft/cpp_mojo/sft.yaml` + `dataset_info.json` | **LLaMA Factory training config + dataset registry** (the training path) |
 | `scripts/sft/` | eval (`eval_diverse.py`, `eval_transbench.py`), migrate (`migrate_py_leaves.py`), verify gates (`diff_verify.py`, `py_verify.py`); `register_datasets.sh`; legacy TRL trainers under `legacy/` |
 | `benchmarks/transpilation-bench/` | the 40-task benchmark |
 
-The base model is `Qwen/Qwen2.5-Coder-1.5B-Instruct` — pulled from HF automatically.
+The base model is `Qwen/Qwen2.5-Coder-1.5B-Instruct` — pulled from HF automatically. The shipped
+adapter writes Mojo 1.0.0b1; Mojo 1.2.0 removed some of that syntax (`from math import`, `fn`, `let`,
+`alias`, `owned`/`inout`), so its drafts need the post-pass or a retrain on the `*_mojo12` data. For
+Gemma 4 12B on a 16 GB card: `MODEL=google/gemma-4-12b-it python scripts/sft/train_gemma4_12b.py`.
 
 ## Setup on an NVIDIA GPU
 
